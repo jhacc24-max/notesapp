@@ -1,0 +1,35 @@
+# Worker de recordatorios de notapp. Desplegar con: npx wrangler deploy
+# Secretos (NO van aquí; se ponen con "npx wrangler secret put NOMBRE"):
+#   TELEGRAM_BOT_TOKEN, TELEGRAM_WEBHOOK_SECRET, LINK_SECRET
+name = "notapp-reminders"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+
+[triggers]
+crons = ["* * * * *"]
+
+[vars]
+# chat_id de Telegram que pueden usar el bot (separados por coma). Vacío = nadie.
+ALLOWED_CHAT_IDS = ""
+# Páginas que pueden llamar al Worker (origen exacto, sin barra final).
+ALLOWED_ORIGINS = "https://jhacc24-max.github.io"
+
+[[kv_namespaces]]
+binding = "RECORDATORIOS"
+id = "PON_AQUI_EL_ID_DEL_KV"
+
+# Límite general: 60 pedidos por minuto por IP y por chat.
+[[ratelimits]]
+name = "LIMITE"
+namespace_id = "1001"
+  [ratelimits.simple]
+  limit = 60
+  period = 60
+
+# Avisos inmediatos (/alert, gastomed): 5 por minuto por chat.
+[[ratelimits]]
+name = "LIMITE_AVISOS"
+namespace_id = "1002"
+  [ratelimits.simple]
+  limit = 5
+  period = 60
