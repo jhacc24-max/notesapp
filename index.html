@@ -979,14 +979,14 @@ const CSS = `
   .slash-menu {
     position:fixed; min-width:230px;
     background:#00001e; border:1px solid #00f0ff30;
-    border-radius:14px; padding:6px;
+    border-radius:22px; padding:6px; /* concéntrica: 16 del ítem + 6 */
     backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px);
     z-index:500; box-shadow:0 8px 40px #00f0ff1a,0 2px 16px #00000090;
     animation:slashIn .18s cubic-bezier(.34,1.4,.64,1) both;
   }
   .slash-item {
-    display:flex; align-items:center; gap:10px; padding:8px 10px;
-    border-radius:10px; cursor:pointer; transition:background .1s;
+    display:flex; align-items:center; gap:10px; padding:8px;
+    border-radius:16px; cursor:pointer; transition:background .1s; /* concéntrica: 8 del ícono + 8 */
     border:1px solid transparent;
   }
   .slash-item.active,.slash-item:hover {
@@ -1149,7 +1149,7 @@ function Confetti({ onDone }) {
 // ── CLIPBOARD SNACKBAR
 function ClipboardSnack({ url, onCreate, onDismiss }) {
   return (
-    <div style={{position:"fixed",bottom:88,left:"50%",transform:"translateX(-50%)",width:"calc(100% - 24px)",maxWidth:480,zIndex:500,borderRadius:16,padding:"14px 16px",...G.glass,border:`1px solid ${ACCENT}40`,boxShadow:`0 8px 32px #00000080,0 0 0 1px ${ACCENT}18`}} className="anim-toast">
+    <div style={{position:"fixed",bottom:88,left:"50%",transform:"translateX(-50%)",width:"calc(100% - 24px)",maxWidth:480,zIndex:500,borderRadius:10+14 /* concéntrica: botón radio 10 + relleno 14 */,padding:14,...G.glass,border:`1px solid ${ACCENT}40`,boxShadow:`0 8px 32px #00000080,0 0 0 1px ${ACCENT}18`}} className="anim-toast">
       {/* Fila 1: icono + título + cerrar */}
       <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:8}}>
         <span style={{fontSize:20,flexShrink:0}}>🔗</span>
@@ -1644,7 +1644,7 @@ function NoteCard({ n, idx, onEdit, onPin, onArchive, onDelete, onMoveNote, onCo
       </div>
       <div style={{fontSize:TYPE.labelSm.fontSize,color:TEXT.faint,marginTop:6,fontWeight:TYPE.labelSm.fontWeight}}>{timeSince(n.updatedAt)}</div>
       {n.archived&&(
-        <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginTop:8,background:"#7c3aed12",border:"1px solid #a78bfa30",borderRadius:8,padding:"5px 8px"}}>
+        <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginTop:8,background:"#7c3aed12",border:"1px solid #a78bfa30",borderRadius:6+5 /* concéntrica: botón radio 6 + relleno 5 */,padding:"5px 5px 5px 8px"}}>
           <span style={{fontSize:11,color:"#a78bfa",fontWeight:600}}>📦 Archivada</span>
           <button style={{background:"#7c3aed28",border:"1px solid #a78bfa50",color:"#a78bfa",borderRadius:6,padding:"2px 8px",fontSize:11,cursor:"pointer",fontFamily:"inherit",fontWeight:600}} onClick={e=>{e.stopPropagation();onArchive(n.id);}}>📤 Restaurar</button>
         </div>
@@ -1821,7 +1821,7 @@ function KanbanView({ notes, onEdit, onCreate }) {
         const colNotes=notes.filter(n=>n.kanbanCol===col);
         const colors=["#7eb8f7","#f7c948","#fb923c","#6feab1"];
         return (
-          <div key={col} style={{minWidth:200,flex:"0 0 200px",...G.glass,borderRadius:14,padding:10,border:`1px solid ${colors[ci]}25`}}>
+          <div key={col} style={{minWidth:200,flex:"0 0 200px",...G.glass,borderRadius:10+10 /* concéntrica: contador radio 10 + relleno 10 */,padding:10,border:`1px solid ${colors[ci]}25`}}>
             <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:8}}>
               <span style={{fontSize:12,fontWeight:700,color:colors[ci]}}>{col}</span>
               <span style={{background:`${colors[ci]}20`,color:colors[ci],fontSize:12,padding:"2px 7px",borderRadius:10,fontWeight:600}}>{colNotes.length}</span>
@@ -2712,7 +2712,7 @@ function FolderMoveModal({ folders, note, onMove, onCopy, onClose, onCreateNew }
             <span style={{fontSize:14,color:TEXT.secondary,fontWeight:500}}>Sin carpeta</span>
           </button>
           {folders.map(f=>(
-            <button key={f.id} onClick={()=>doAction(f.id)} style={{display:"flex",alignItems:"center",gap:12,padding:"11px 14px",borderRadius:14,background:note.folderId===f.id&&mode==="move"?`${f.color}15`:"#0f1e30",border:`1px solid ${note.folderId===f.id&&mode==="move"?f.color+"40":"#1a3060"}`,cursor:"pointer",fontFamily:"inherit",textAlign:"left"}}>
+            <button key={f.id} onClick={()=>doAction(f.id)} style={{display:"flex",alignItems:"center",gap:12,padding:"11px 14px 11px 11px",borderRadius:8+11 /* concéntrica: foto radio 8 + relleno 11 */,background:note.folderId===f.id&&mode==="move"?`${f.color}15`:"#0f1e30",border:`1px solid ${note.folderId===f.id&&mode==="move"?f.color+"40":"#1a3060"}`,cursor:"pointer",fontFamily:"inherit",textAlign:"left"}}>
               {f.image?<div style={{width:32,height:32,borderRadius:8,background:`url(${f.image}) center/cover`,flexShrink:0}}/>:<span style={{fontSize:24,width:32,textAlign:"center"}}>{f.emoji}</span>}
               <span style={{fontSize:14,color:TEXT.secondary,fontWeight:500,flex:1}}>{f.name}</span>
               {f.isPrivate&&<span style={{fontSize:12,color:"#a78bfa"}}>🔒</span>}
@@ -3604,7 +3604,7 @@ function ReminderModal({ note, onSave, onClose }) {
             <button onClick={handleDisconnectTelegram} style={{marginLeft:"auto",background:"none",border:"none",color:"#8AACDC",fontSize:11,cursor:"pointer",textDecoration:"underline"}}>Desconectar</button>
           </div>
         ) : (
-          <div style={{background:`${ACCENT}0a`,border:`1px solid ${ACCENT}30`,borderRadius:10,padding:"10px 12px",marginBottom:16}}>
+          <div style={{background:`${ACCENT}0a`,border:`1px solid ${ACCENT}30`,borderRadius:8+10 /* concéntrica: campo y botón radio 8 + relleno 10 */,padding:10,marginBottom:16}}>
             <div style={{fontSize:12,color:ACCENT,fontWeight:700,marginBottom:8}}>✈️ Conectar Telegram para recibir el aviso aunque la app esté cerrada</div>
             <div style={{display:"flex",gap:6}}>
               <input
@@ -4353,13 +4353,13 @@ function EditorScreen({ note, setNote, onSave, onDelete, onArchive, onBack, show
         </div>
       )}
       {showColor&&(
-        <div style={{...G.glass,padding:14,margin:"0 12px 8px",borderRadius:14}} className="anim-modal">
+        <div style={{...G.glass,padding:14,margin:"0 12px 8px",borderRadius:8+14 /* concéntrica: muestra radio 8 + relleno 14 */}} className="anim-modal">
           <div style={{fontSize:12,color:ACCENT,marginBottom:8,fontWeight:700}}>Color de fondo</div>
           <div style={{display:"flex",flexWrap:"wrap",gap:8}}>{NOTE_COLORS.map(c=><button key={c} style={{width:32,height:32,borderRadius:8,background:c,cursor:"pointer",border:note.color===c?`2px solid ${ACCENT}`:"2px solid transparent"}} onClick={()=>{upd("color",c);setShowColor(false);}} />)}</div>
         </div>
       )}
       {showReminder&&(
-        <div style={{...G.glass,padding:14,margin:"0 12px 8px",borderRadius:14}} className="anim-modal">
+        <div style={{...G.glass,padding:14,margin:"0 12px 8px",borderRadius:10+14 /* concéntrica: botón radio 10 + relleno 14 */}} className="anim-modal">
           <div style={{fontSize:12,color:ACCENT,marginBottom:8,fontWeight:700}}>🔔 Recordatorio</div>
           <button onClick={()=>{setShowReminderModal(true);}} style={{width:"100%",background:`${ACCENT}15`,border:`1.5px solid ${ACCENT}40`,color:ACCENT,padding:"10px 14px",borderRadius:10,fontSize:13,fontWeight:700,cursor:"pointer",fontFamily:"inherit",textAlign:"left"}}>
             {note.reminder
@@ -4509,9 +4509,9 @@ function EditorScreen({ note, setNote, onSave, onDelete, onArchive, onBack, show
           {predict.suggestions.length>0&&(
             <div style={{position:"absolute",bottom:8,right:8,display:"flex",alignItems:"center",gap:5}}>
               {predict.suggestions.map((s,i)=>(
-                <button key={i} onClick={()=>acceptPredict(s)} style={{display:"flex",alignItems:"center",gap:5,background:"#0a1220",border:`1px solid ${ACCENT}40`,borderRadius:20,padding:"5px 10px",cursor:"pointer",fontSize:12,boxShadow:"0 6px 16px #000a",fontFamily:"inherit"}}>
+                <button key={i} onClick={()=>acceptPredict(s)} style={{display:"flex",alignItems:"center",gap:5,background:"#0a1220",border:`1px solid ${ACCENT}40`,borderRadius:20,padding:i===0&&!("ontouchstart" in window)?"5px 5px 5px 10px":"5px 10px" /* concéntrica: la insignia Tab queda a la misma distancia arriba y al costado */,cursor:"pointer",fontSize:12,boxShadow:"0 6px 16px #000a",fontFamily:"inherit"}}>
                   <span style={{color:TEXT.faint}}>…{s}</span>
-                  {i===0&&!("ontouchstart" in window)&&<span style={{background:`${ACCENT}20`,color:ACCENT,borderRadius:6,padding:"1px 6px",fontSize:10,fontWeight:700}}>Tab ⇥</span>}
+                  {i===0&&!("ontouchstart" in window)&&<span style={{background:`${ACCENT}20`,color:ACCENT,borderRadius:999,padding:"1px 6px",fontSize:10,fontWeight:700}}>Tab ⇥</span>}
                 </button>
               ))}
             </div>
@@ -5435,7 +5435,7 @@ function SettingsScreen({ stats, allTags, onBack }) {
           </div>
         ))}
         {(installable || installed) && (
-          <div style={{...G.glass,...G.card,padding:"14px 16px",marginBottom:12}} className="anim-card">
+          <div style={{...G.glass,...G.card,borderRadius:10+14 /* concéntrica: botón Instalar radio 10 + relleno 14 */,padding:14,marginBottom:12}} className="anim-card">
             <div style={{fontSize:12,fontWeight:700,color:"#a78bfa",textTransform:"uppercase",letterSpacing:1,marginBottom:12}}>📲 Instalar App</div>
             {installed ? (
               <div style={{color:"#6feab1",fontSize:14,fontWeight:600}}>✅ ¡notapp instalada correctamente!</div>
@@ -5639,7 +5639,7 @@ function HomeScreen({ notes, allNotes, stats, view, setView, activeTab, setActiv
       {view!=="dashboard"&&view!=="analytics"&&view!=="kanban"&&view!=="calendar"&&view!=="map"&&view!=="tasks"&&(
         <div style={{display:"flex",gap:4,padding:"8px 10px",overflowX:"auto",borderBottom:`1px solid ${ACCENT}08`,alignItems:"center"}}>
           {TABS.map(t=>(
-            <button key={t.id} style={{background:activeTab===t.id?(t.id==="deleted"?"#f9767618":`${ACCENT}18`):"none",border:`1px solid ${activeTab===t.id?(t.id==="deleted"?"#f9767640":ACCENT+"40"):"#1a2a5a30"}`,cursor:"pointer",color:activeTab===t.id?(t.id==="deleted"?"#f97676":ACCENT):"#8AACDC",padding:"5px 12px",borderRadius:20,fontSize:12,whiteSpace:"nowrap",transition:"all .18s",fontFamily:"inherit",display:"flex",alignItems:"center",gap:4}} onClick={()=>setActiveTab(t.id)}>
+            <button key={t.id} style={{background:activeTab===t.id?(t.id==="deleted"?"#f9767618":`${ACCENT}18`):"none",border:`1px solid ${activeTab===t.id?(t.id==="deleted"?"#f9767640":ACCENT+"40"):"#1a2a5a30"}`,cursor:"pointer",color:activeTab===t.id?(t.id==="deleted"?"#f97676":ACCENT):"#8AACDC",padding:t.count>0?"5px 5px 5px 12px":"5px 12px" /* concéntrica: el contador queda a 5 arriba, abajo y a la derecha */,borderRadius:20,fontSize:12,whiteSpace:"nowrap",transition:"all .18s",fontFamily:"inherit",display:"flex",alignItems:"center",gap:4}} onClick={()=>setActiveTab(t.id)}>
               {t.label}{t.count>0&&<span style={{background:"#f97676",color:"#fff",borderRadius:10,padding:"0 5px",fontSize:10,fontWeight:700,lineHeight:"16px"}}>{t.count}</span>}
             </button>
           ))}
