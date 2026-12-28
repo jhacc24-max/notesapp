@@ -72,20 +72,33 @@
       // ══════════════════════════════════════════════════════════════
       // TELEGRAM — recordatorios reales vía un Worker de Cloudflare que
       // hace de "reloj" (cron cada 1 min) y manda el aviso por Telegram.
-      // Reemplazá esto por la URL real de tu Worker (PASOS-TELEGRAM.md).
+      // El código del Worker está en worker/ de este repo. Cada pedido lleva el
+      // código de vinculación que da el bot con /vincular (no hay claves aquí).
       // ══════════════════════════════════════════════════════════════
       window.__REMINDERS_API = "https://notapp-reminders.javcabcal2026.workers.dev";
 
-      window.__telegramConnect = function(chatId){
-        if(!chatId || !/^-?\d+$/.test(String(chatId).trim())) return false;
-        localStorage.setItem("telegram_chat_id", String(chatId).trim());
+      // Código que el bot manda con /vincular: v1.<chatId>.<firma>
+      window.__telegramConnect = function(code){
+        const m = /^v1\.(-?\d{1,20})\.[A-Za-z0-9_-]{43}$/.exec(String(code||"").trim());
+        if(!m) return false;
+        localStorage.setItem("telegram_token", m[0]);
+        localStorage.setItem("telegram_chat_id", m[1]);
         return true;
       };
       window.__telegramDisconnect = function(){
+        localStorage.removeItem("telegram_token");
         localStorage.removeItem("telegram_chat_id");
       };
+      window.__telegramToken = function(){
+        return localStorage.getItem("telegram_token");
+      };
       window.__telegramChatId = function(){
-        return localStorage.getItem("telegram_chat_id");
+        return window.__telegramToken() ? localStorage.getItem("telegram_chat_id") : null;
+      };
+      window.__reminderHeaders = function(json){
+        const h = { "Authorization": `Bearer ${window.__telegramToken()}` };
+        if(json) h["Content-Type"] = "application/json";
+        return h;
       };
 
       // Crea, actualiza o borra el recordatorio en el Worker según el estado de la nota.
@@ -98,18 +111,18 @@
           if(cache[note.id] === fingerprint) return null; // sin cambios
 
           if(window.__REMINDERS_API === "__TU_WORKER_URL__") return null; // falta configurar
+          if(!window.__telegramToken()) return null; // el usuario no conectó Telegram todavía
+          const chatId = window.__telegramChatId();
 
           if(!active){
             cache[note.id] = fingerprint;
-            await fetch(`${window.__REMINDERS_API}/reminder?noteId=${encodeURIComponent(note.id)}`, { method:"DELETE" }).catch(()=>{});
+            await fetch(`${window.__REMINDERS_API}/reminder?noteId=${encodeURIComponent(note.id)}`, { method:"DELETE", headers: window.__reminderHeaders(false) }).catch(()=>{});
             return null;
           }
-          const chatId = window.__telegramChatId();
-          if(!chatId) return null; // el usuario no conectó Telegram todavía
 
           const res = await fetch(`${window.__REMINDERS_API}/reminder`, {
             method:"POST",
-            headers:{ "Content-Type":"application/json" },
+            headers: window.__reminderHeaders(true),
             body: JSON.stringify({
               chatId,
               noteId: note.id,
@@ -3570,14 +3583,14 @@ function ReminderModal({ note, onSave, onClose }) {
   const [addH, setAddH] = useState(8);
   const [addM, setAddM] = useState(0);
   const [err, setErr] = useState("");
-  const [tgConnected, setTgConnected] = useState(()=>!!localStorage.getItem("telegram_chat_id"));
+  const [tgConnected, setTgConnected] = useState(()=>!!localStorage.getItem("telegram_token"));
   const [tgChatIdInput, setTgChatIdInput] = useState("");
 
   const handleConnectTelegram = () => {
     const ok = window.__telegramConnect?.(tgChatIdInput);
     if(ok){ setTgConnected(true); setTgChatIdInput(""); }
     else {
-      setErr("Ese chat_id no parece válido — tiene que ser solo números (ver PASOS-TELEGRAM.md, paso 2).");
+      setErr("Ese código no parece válido. Escríbele /vincular al bot de Telegram y pega el código que empieza con v1.");
       // 24 Sacudida de error: el campo tiembla y queda marcado; el texto de arriba dice por qué.
       const campo = document.getElementById("tg-chat-id");
       if (campo) { campo.setAttribute("aria-invalid", "true"); campo.setAttribute("aria-describedby", "rem-err"); window.MI?.shake(campo); campo.focus(); }
@@ -3633,7 +3646,7 @@ function ReminderModal({ note, onSave, onClose }) {
                 id="tg-chat-id"
                 value={tgChatIdInput}
                 onChange={e=>{e.target.removeAttribute("aria-invalid");setTgChatIdInput(e.target.value);}}
-                placeholder="Tu chat_id (ver PASOS-TELEGRAM.md)"
+                placeholder="Código de /vincular del bot (v1.…)"
                 style={{flex:1,background:"#00003a",border:`1px solid ${ACCENT}30`,color:"#e0e8ff",padding:"7px 10px",borderRadius:8,fontSize:12,fontFamily:"inherit",outline:"none"}}
               />
               <button className="mi-press" onClick={handleConnectTelegram} style={{background:`${ACCENT}20`,border:`1px solid ${ACCENT}50`,color:ACCENT,padding:"7px 14px",borderRadius:8,fontSize:12,fontWeight:700,cursor:"pointer",fontFamily:"inherit"}}>Conectar</button>
@@ -6045,11 +6058,11 @@ function MyoNotes() {
   // falta recargar para que aparezca una nota mandada mientras ya estabas adentro.
   React.useEffect(()=>{
     const checkPendingNotes=async()=>{
-      const chatId=localStorage.getItem("telegram_chat_id");
+      const token=localStorage.getItem("telegram_token");
       const api=window.__REMINDERS_API;
-      if(!chatId||!api||api==="__TU_WORKER_URL__") return;
+      if(!token||!api||api==="__TU_WORKER_URL__") return;
       try{
-        const res=await fetch(`${api}/pending-notes?chatId=${encodeURIComponent(chatId)}`);
+        const res=await fetch(`${api}/pending-notes`,{headers:window.__reminderHeaders(false)});
         if(!res.ok){ console.warn("pending-notes respondió", res.status); return; }
         const {items}=await res.json();
         if(!items||!items.length) return;
@@ -6062,7 +6075,7 @@ function MyoNotes() {
         }));
         setNotes(prev=>{ const updated=[...newNotes,...prev]; saveNotes(updated); return updated; });
         showToast(`📥 ${items.length} nota${items.length>1?"s":""} nueva${items.length>1?"s":""} de gastomed`);
-        items.forEach(it=>{ fetch(`${api}/pending-notes?id=${encodeURIComponent(it.id)}`,{method:"DELETE"}).catch(()=>{}); });
+        items.forEach(it=>{ fetch(`${api}/pending-notes?id=${encodeURIComponent(it.id)}`,{method:"DELETE",headers:window.__reminderHeaders(false)}).catch(()=>{}); });
       }catch(e){ console.error("No se pudieron traer las notas pendientes:", e); }
     };
 
