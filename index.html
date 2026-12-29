@@ -18,6 +18,8 @@
   <meta name="apple-mobile-web-app-title" content="notapp" />
   <link rel="apple-touch-icon" id="apple-touch-icon" />
   <link rel="manifest" id="pwa-manifest" />
+  <link rel="stylesheet" href="vendor/micro.css">
+  <script src="vendor/micro.js" defer></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body, #root { height: 100%; }
@@ -492,6 +494,10 @@
   <script type="text/babel">
 const { useState, useRef, useEffect, useCallback, useMemo } = React;
 
+// 25 Información emergente (vendor/micro.js): solo con mouse; en táctil queda el title de siempre.
+const HOVER = window.matchMedia?.("(hover: hover) and (pointer: fine)").matches;
+const tip = (texto) => (HOVER && texto ? { "data-mi-tip": texto } : { title: texto });
+
 // ── CONSTANTS
 const ACCENT = "#00f0ff";
 const ACCENT2 = "#7c3aed";
@@ -804,6 +810,9 @@ const CSS = `
     --text-muted:     #8AACDC;
     --text-faint:     #556898;
     --accent:         #00f0ff;
+    /* Puente para vendor/micro.css: los colores de esta app */
+    --color-primary: #00f0ff; --color-error: #f97676; --color-success: #6feab1;
+    --color-text: #DCE2F9; --color-surface: #0c1824; --color-border: #1a3060;
     --base:           #000020;
     --surface:        #00003a;
     --fs-display:     2rem;
@@ -1132,6 +1141,14 @@ const CSS = `
   @media (min-width:640px){ .notes-grid{grid-template-columns:repeat(3,1fr);} }
   @media (min-width:960px){ .notes-grid{grid-template-columns:repeat(4,1fr);} }
   @media (min-width:1280px){ .notes-grid{grid-template-columns:repeat(5,1fr);} }
+
+  /* Micro-interacciones (vendor/micro.css) ajustadas a esta app */
+  /* 26 Botón que se hunde: conserva el cambio de fondo propio de cada botón */
+  .view-tab.mi-press,.nb-icon.mi-press,.nb-chip.mi-press,.nb-fmt.mi-press,.nb-save.mi-press{transition:background .15s, transform var(--mi-toque) var(--mi-luz);}
+  /* 25 Información emergente: por encima de las ventanas de la app (llegan a z-index 600) */
+  .mi-tip{z-index:10000;}
+  /* 24 Sacudida de error: el campo rechazado queda en rojo */
+  [aria-invalid="true"]{border-color:#f97676 !important;}
 `;
 
 
@@ -1167,12 +1184,12 @@ function ClipboardSnack({ url, onCreate, onDismiss }) {
       <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:8}}>
         <span style={{fontSize:20,flexShrink:0}}>🔗</span>
         <div style={{flex:1,fontSize:13,color:"#e0e8ff",fontWeight:600}}>Enlace detectado en portapapeles</div>
-        <button onClick={onDismiss} style={{background:"none",border:"none",color:"#8AACDC",fontSize:20,cursor:"pointer",padding:"0 4px",flexShrink:0,lineHeight:1,fontFamily:"inherit"}}>✕</button>
+        <button className="mi-press" onClick={onDismiss} style={{background:"none",border:"none",color:"#8AACDC",fontSize:20,cursor:"pointer",padding:"0 4px",flexShrink:0,lineHeight:1,fontFamily:"inherit"}}>✕</button>
       </div>
       {/* Fila 2: URL completa siempre visible */}
-      <div style={{fontSize:11,color:"#9ABCD8",wordBreak:"break-all",lineHeight:1.55,background:"#00001888",borderRadius:8,padding:"7px 10px",marginBottom:10,maxHeight:64,overflowY:"auto",fontFamily:"'JetBrains Mono',monospace"}}>{url}</div>
+      <div data-mi="borde" style={{fontSize:11,color:"#9ABCD8",wordBreak:"break-all",lineHeight:1.55,background:"#00001888",borderRadius:8,padding:"7px 10px",marginBottom:10,maxHeight:64,overflowY:"auto",fontFamily:"'JetBrains Mono',monospace"}}>{url}</div>
       {/* Fila 3: botón acción */}
-      <button onClick={onCreate} style={{display:"block",width:"100%",background:`${ACCENT}20`,border:`1px solid ${ACCENT}50`,color:ACCENT,padding:"9px 12px",borderRadius:10,fontSize:13,cursor:"pointer",fontWeight:700,fontFamily:"inherit",textAlign:"center",letterSpacing:.3}}>📋 Pegar enlace</button>
+      <button className="mi-press" onClick={onCreate} style={{display:"block",width:"100%",background:`${ACCENT}20`,border:`1px solid ${ACCENT}50`,color:ACCENT,padding:"9px 12px",borderRadius:10,fontSize:13,cursor:"pointer",fontWeight:700,fontFamily:"inherit",textAlign:"center",letterSpacing:.3}}>📋 Pegar enlace</button>
     </div>
   );
 }
@@ -1220,7 +1237,7 @@ function AudioMode({ notes, onBack, showToast }) {
   return (
     <div style={{minHeight:"100vh",background:BASE,display:"flex",flexDirection:"column"}}>
       <div style={{display:"flex",alignItems:"center",gap:12,padding:"16px 16px",borderBottom:`1px solid ${ACCENT}20`}}>
-        <button style={{background:"#f9767618",border:"1px solid #f9767630",cursor:"pointer",padding:"6px 8px",borderRadius:10,fontSize:18,lineHeight:1}} onClick={onBack}>
+        <button className="mi-press" style={{background:"#f9767618",border:"1px solid #f9767630",cursor:"pointer",padding:"6px 8px",borderRadius:10,fontSize:18,lineHeight:1}} onClick={onBack}>
           ✕
         </button>
         <div>
@@ -1243,13 +1260,13 @@ function AudioMode({ notes, onBack, showToast }) {
 
           {/* Controls */}
           <div style={{display:"flex",gap:16,alignItems:"center"}}>
-            <button style={{width:48,height:48,borderRadius:"50%",background:`${ACCENT}18`,border:`1px solid ${ACCENT}40`,cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center",fontSize:22}} onClick={()=>setIdx(Math.max(0,idx-1))}>
+            <button className="mi-press" style={{width:48,height:48,borderRadius:"50%",background:`${ACCENT}18`,border:`1px solid ${ACCENT}40`,cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center",fontSize:22}} onClick={()=>setIdx(Math.max(0,idx-1))}>
               ⬅️
             </button>
-            <button style={{width:72,height:72,borderRadius:"50%",background:playing?`#f9767640`:`${ACCENT}25`,border:`2px solid ${playing?"#f97676":ACCENT}`,cursor:"pointer",color:playing?"#f97676":ACCENT,display:"flex",alignItems:"center",justifyContent:"center",fontSize:28}} className={playing?"anim-glow":""} onClick={()=>{if(playing){synth.cancel();setPlaying(false);}else{readNote(current);}}}>
-              {playing?"⏹":"▶"}
+            <button style={{width:72,height:72,borderRadius:"50%",background:playing?`#f9767640`:`${ACCENT}25`,border:`2px solid ${playing?"#f97676":ACCENT}`,cursor:"pointer",color:playing?"#f97676":ACCENT,display:"flex",alignItems:"center",justifyContent:"center",fontSize:28}} className={`mi-press ${playing?"anim-glow":""}`} onClick={()=>{if(playing){synth.cancel();setPlaying(false);}else{readNote(current);}}}>
+              {playing?"⏹":<span className="mi-optico" style={{display:"inline-block"}}>▶</span>}
             </button>
-            <button style={{width:48,height:48,borderRadius:"50%",background:`${ACCENT}18`,border:`1px solid ${ACCENT}40`,cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center",fontSize:22}} onClick={()=>setIdx(Math.min(activeNotes.length-1,idx+1))}>
+            <button className="mi-press" style={{width:48,height:48,borderRadius:"50%",background:`${ACCENT}18`,border:`1px solid ${ACCENT}40`,cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center",fontSize:22}} onClick={()=>setIdx(Math.min(activeNotes.length-1,idx+1))}>
               ➡️
             </button>
           </div>
@@ -1258,7 +1275,7 @@ function AudioMode({ notes, onBack, showToast }) {
           <div style={{fontSize:12,color:"#8AACDC"}}>{idx+1} / {activeNotes.length} notas</div>
 
           {/* Mic */}
-          <button style={{width:64,height:64,borderRadius:"50%",background:listening?"#f9767620":`${ACCENT2}25`,border:`2px solid ${listening?"#f97676":ACCENT2}`,cursor:"pointer",color:listening?"#f97676":ACCENT2,display:"flex",alignItems:"center",justifyContent:"center",fontSize:28,transition:"all .2s"}} className={listening?"anim-pulse":""} onClick={()=>listening?stopListen():startListen()}>
+          <button style={{width:64,height:64,borderRadius:"50%",background:listening?"#f9767620":`${ACCENT2}25`,border:`2px solid ${listening?"#f97676":ACCENT2}`,cursor:"pointer",color:listening?"#f97676":ACCENT2,display:"flex",alignItems:"center",justifyContent:"center",fontSize:28,transition:"all .2s"}} className={`mi-press ${listening?"anim-pulse":""}`} onClick={()=>listening?stopListen():startListen()}>
             🎙
           </button>
           {listening&&<div style={{fontSize:12,color:"#f97676"}} className="anim-pulse">Escuchando...</div>}
@@ -1303,12 +1320,12 @@ function TemplateGallery({ onSelect, mode = "browse" }) {
         style={{ width: "100%", background: "#0a1828", border: `1px solid ${ACCENT}30`, color: TEXT.primary, padding: "10px 12px", borderRadius: 10, fontSize: 13, fontFamily: "inherit", outline: "none", marginBottom: 10 }}
       />
       <div style={{ display: "flex", gap: 6, overflowX: "auto", paddingBottom: 8, marginBottom: 10 }}>
-        <button
+        <button className="mi-press"
           onClick={() => setActiveCat(null)}
           style={{ flexShrink: 0, background: activeCat === null ? `${ACCENT}25` : "#0a1520", border: `1px solid ${activeCat === null ? ACCENT : "#1a2a5a"}`, color: activeCat === null ? ACCENT : "#6a8ab8", padding: "6px 12px", borderRadius: 20, cursor: "pointer", fontSize: 12, fontFamily: "inherit", fontWeight: 600, whiteSpace: "nowrap" }}
         >Todas · {SNIPPETS.length}</button>
         {SNIPPET_CATEGORIES.map(c => (
-          <button
+          <button className="mi-press"
             key={c.id}
             onClick={() => setActiveCat(prev => prev === c.id ? null : c.id)}
             style={{ flexShrink: 0, background: activeCat === c.id ? `${c.color}25` : "#0a1520", border: `1px solid ${activeCat === c.id ? c.color : "#1a2a5a"}`, color: activeCat === c.id ? c.color : "#6a8ab8", padding: "6px 12px", borderRadius: 20, cursor: "pointer", fontSize: 12, fontFamily: "inherit", fontWeight: 600, whiteSpace: "nowrap" }}
@@ -1369,9 +1386,9 @@ function WorkflowsScreen({ notes, onBack, showToast }) {
   return (
     <div style={{paddingBottom:40}}>
       <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",padding:"14px 16px",borderBottom:`1px solid ${ACCENT}15`,...G.glass,position:"sticky",top:0,zIndex:50}}>
-        <button style={{background:"#f9767618",border:"1px solid #f9767630",cursor:"pointer",padding:"6px 9px",borderRadius:10,fontSize:18,lineHeight:1}} onClick={onBack}>✕</button>
+        <button className="mi-press" style={{background:"#f9767618",border:"1px solid #f9767630",cursor:"pointer",padding:"6px 9px",borderRadius:10,fontSize:18,lineHeight:1}} onClick={onBack}>✕</button>
         <span style={{color:"#e0e8ff",fontSize:16,fontWeight:700}}>⚡ Workflows</span>
-        <button style={{background:`${ACCENT}20`,border:`1px solid ${ACCENT}40`,color:ACCENT,padding:"6px 14px",borderRadius:10,cursor:"pointer",fontSize:12,fontWeight:600,fontFamily:"inherit"}} onClick={()=>setShowAdd(true)}>+ Regla</button>
+        <button className="mi-press" style={{background:`${ACCENT}20`,border:`1px solid ${ACCENT}40`,color:ACCENT,padding:"6px 14px",borderRadius:10,cursor:"pointer",fontSize:12,fontWeight:600,fontFamily:"inherit"}} onClick={()=>setShowAdd(true)}>+ Regla</button>
       </div>
       <div style={{padding:"16px 14px"}}>
         <div style={{fontSize:12,color:"#8AACDC",marginBottom:16,lineHeight:1.6}}>
@@ -1393,7 +1410,7 @@ function WorkflowsScreen({ notes, onBack, showToast }) {
               <div style={{fontSize:13,fontWeight:600,color:"#e0e8ff"}}>{r.label}</div>
               <div style={{fontSize:12,color:"#8AACDC"}}>Si etiqueta = <span style={{color:ACCENT}}>#{r.tag}</span> → {RULE_ACTIONS.find(a=>a.id===r.action)?.label}</div>
             </div>
-            <button style={{background:"none",border:"none",cursor:"pointer",color:"#8AACDC",fontSize:14}} onClick={()=>saveRules(rules.filter(x=>x.id!==r.id))}>✕</button>
+            <button className="mi-press" style={{background:"none",border:"none",cursor:"pointer",color:"#8AACDC",fontSize:14}} onClick={()=>saveRules(rules.filter(x=>x.id!==r.id))}>✕</button>
           </div>
         ))}
         {showAdd&&(
@@ -1411,15 +1428,15 @@ function WorkflowsScreen({ notes, onBack, showToast }) {
               <div style={{fontSize:12,color:"#8AACDC",marginBottom:6}}>Acción</div>
               <div style={{display:"flex",flexDirection:"column",gap:6}}>
                 {RULE_ACTIONS.map(a=>(
-                  <button key={a.id} style={{background:newRule.action===a.id?`${ACCENT}20`:"#0a1520",border:`1px solid ${newRule.action===a.id?ACCENT:"#1a2a5a"}`,color:newRule.action===a.id?ACCENT:"#6a8ab8",padding:"8px 12px",borderRadius:10,cursor:"pointer",textAlign:"left",fontSize:12,fontFamily:"inherit",display:"flex",alignItems:"center",gap:8}} onClick={()=>setNewRule(p=>({...p,action:a.id}))}>
+                  <button className="mi-press" key={a.id} style={{background:newRule.action===a.id?`${ACCENT}20`:"#0a1520",border:`1px solid ${newRule.action===a.id?ACCENT:"#1a2a5a"}`,color:newRule.action===a.id?ACCENT:"#6a8ab8",padding:"8px 12px",borderRadius:10,cursor:"pointer",textAlign:"left",fontSize:12,fontFamily:"inherit",display:"flex",alignItems:"center",gap:8}} onClick={()=>setNewRule(p=>({...p,action:a.id}))}>
                     <span>{a.emoji}</span>{a.label}
                   </button>
                 ))}
               </div>
             </div>
             <div style={{display:"flex",gap:8}}>
-              <button style={{flex:1,background:`${ACCENT}25`,border:`1px solid ${ACCENT}60`,color:ACCENT,padding:"10px",borderRadius:10,cursor:"pointer",fontWeight:700,fontFamily:"inherit"}} onClick={addRule}>Crear regla</button>
-              <button style={{background:"none",border:"1px solid #1a2a5a",color:"#9ABCD8",padding:"10px 16px",borderRadius:10,cursor:"pointer",fontFamily:"inherit"}} onClick={()=>setShowAdd(false)}>Cancelar</button>
+              <button className="mi-press" style={{flex:1,background:`${ACCENT}25`,border:`1px solid ${ACCENT}60`,color:ACCENT,padding:"10px",borderRadius:10,cursor:"pointer",fontWeight:700,fontFamily:"inherit"}} onClick={addRule}>Crear regla</button>
+              <button className="mi-press" style={{background:"none",border:"1px solid #1a2a5a",color:"#9ABCD8",padding:"10px 16px",borderRadius:10,cursor:"pointer",fontFamily:"inherit"}} onClick={()=>setShowAdd(false)}>Cancelar</button>
             </div>
           </div>
         )}
@@ -1473,9 +1490,9 @@ function SwipeConfirmModal({ type, noteName, onConfirm, onCancel }) {
           📄 {noteName || "Sin título"}
         </div>
         <div style={{display:"flex",gap:10}}>
-          <button style={{flex:1,padding:"13px",borderRadius:14,background:"#ffffff0a",border:"1px solid #ffffff18",color:"#8AACDC",fontSize:15,fontWeight:600,cursor:"pointer",fontFamily:"inherit"}}
+          <button className="mi-press" style={{flex:1,padding:"13px",borderRadius:14,background:"#ffffff0a",border:"1px solid #ffffff18",color:"#8AACDC",fontSize:15,fontWeight:600,cursor:"pointer",fontFamily:"inherit"}}
             onClick={onCancel}>Cancelar</button>
-          <button style={{flex:1.4,padding:"13px",borderRadius:14,background:bg,border:`1px solid ${border}`,color,fontSize:15,fontWeight:700,cursor:"pointer",fontFamily:"inherit",boxShadow:`0 0 20px ${color}30`}}
+          <button className="mi-press" style={{flex:1.4,padding:"13px",borderRadius:14,background:bg,border:`1px solid ${border}`,color,fontSize:15,fontWeight:700,cursor:"pointer",fontFamily:"inherit",boxShadow:`0 0 20px ${color}30`}}
             onClick={onConfirm}>{emoji} {label}</button>
         </div>
       </div>
@@ -1597,7 +1614,7 @@ function NoteCard({ n, idx, onEdit, onPin, onArchive, onDelete, onMoveNote, onCo
           {n.reminder&&<span style={{fontSize:12}}>🔔</span>}
           {n.locked&&<span style={{fontSize:12}}>🔒</span>}
           {/* Quick actions toggle */}
-          <button style={{background:"none",border:"none",cursor:"pointer",color:"#6A8CC0",fontSize:14,padding:"0 2px",lineHeight:1}} onClick={e=>{e.stopPropagation();setShowActions(a=>!a);}}>⋯</button>
+          <button className="mi-press" style={{background:"none",border:"none",cursor:"pointer",color:"#6A8CC0",fontSize:14,padding:"0 2px",lineHeight:1}} onClick={e=>{e.stopPropagation();setShowActions(a=>!a);}}>⋯</button>
         </div>
       </div>
       {/* ── Bottom-sheet action modal via portal (never clipped by card) */}
@@ -1607,26 +1624,26 @@ function NoteCard({ n, idx, onEdit, onPin, onArchive, onDelete, onMoveNote, onCo
             <div style={{width:40,height:4,background:"#2a3a5a",borderRadius:2,margin:"10px auto 16px"}}/>
             <div style={{fontSize:13,fontWeight:700,color:"#8AACDC",marginBottom:14,overflow:"hidden",whiteSpace:"nowrap",textOverflow:"ellipsis",paddingLeft:4}}>{n.icon} {n.title||"Sin título"}</div>
             <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8,marginBottom:8}}>
-              <button style={{display:"flex",flexDirection:"column",alignItems:"center",gap:6,padding:"16px 10px",borderRadius:16,background:n.pinned?"#f7c94818":"#0f1e30",border:`1.5px solid ${n.pinned?"#f7c94860":"#1a3060"}`,cursor:"pointer",fontFamily:"inherit"}} onClick={()=>{onPin(n.id);setShowActions(false);}}>
+              <button className="mi-press" style={{display:"flex",flexDirection:"column",alignItems:"center",gap:6,padding:"16px 10px",borderRadius:16,background:n.pinned?"#f7c94818":"#0f1e30",border:`1.5px solid ${n.pinned?"#f7c94860":"#1a3060"}`,cursor:"pointer",fontFamily:"inherit"}} onClick={()=>{onPin(n.id);setShowActions(false);}}>
                 <span style={{fontSize:24}}>📌</span>
                 <span style={{fontSize:12,fontWeight:600,color:n.pinned?"#f7c948":"#8AACDC"}}>{n.pinned?"Quitar fijado":"Fijar"}</span>
               </button>
-              <button style={{display:"flex",flexDirection:"column",alignItems:"center",gap:6,padding:"16px 10px",borderRadius:16,background:n.archived?"#a78bfa18":"#0f1e30",border:`1.5px solid ${n.archived?"#a78bfa60":"#1a3060"}`,cursor:"pointer",fontFamily:"inherit"}} onClick={()=>{onArchive(n.id);setShowActions(false);}}>
+              <button className="mi-press" style={{display:"flex",flexDirection:"column",alignItems:"center",gap:6,padding:"16px 10px",borderRadius:16,background:n.archived?"#a78bfa18":"#0f1e30",border:`1.5px solid ${n.archived?"#a78bfa60":"#1a3060"}`,cursor:"pointer",fontFamily:"inherit"}} onClick={()=>{onArchive(n.id);setShowActions(false);}}>
                 <span style={{fontSize:24}}>{n.archived?"📤":"📦"}</span>
                 <span style={{fontSize:12,fontWeight:600,color:n.archived?"#a78bfa":"#8AACDC"}}>{n.archived?"Restaurar":"Archivar"}</span>
               </button>
               {onMoveNote&&(
-                <button style={{display:"flex",flexDirection:"column",alignItems:"center",gap:6,padding:"16px 10px",borderRadius:16,background:`${ACCENT}12`,border:`1.5px solid ${ACCENT}40`,cursor:"pointer",fontFamily:"inherit"}} onClick={()=>{setShowFolderModal(true);setShowActions(false);}}>
+                <button className="mi-press" style={{display:"flex",flexDirection:"column",alignItems:"center",gap:6,padding:"16px 10px",borderRadius:16,background:`${ACCENT}12`,border:`1.5px solid ${ACCENT}40`,cursor:"pointer",fontFamily:"inherit"}} onClick={()=>{setShowFolderModal(true);setShowActions(false);}}>
                   <span style={{fontSize:24}}>📁</span>
                   <span style={{fontSize:12,fontWeight:600,color:ACCENT}}>Mover / Copiar</span>
                 </button>
               )}
-              <button style={{display:"flex",flexDirection:"column",alignItems:"center",gap:6,padding:"16px 10px",borderRadius:16,background:"#f9767612",border:"1.5px solid #f9767640",cursor:"pointer",fontFamily:"inherit"}} onClick={()=>{onDelete(n.id);setShowActions(false);}}>
+              <button className="mi-press" style={{display:"flex",flexDirection:"column",alignItems:"center",gap:6,padding:"16px 10px",borderRadius:16,background:"#f9767612",border:"1.5px solid #f9767640",cursor:"pointer",fontFamily:"inherit"}} onClick={()=>{onDelete(n.id);setShowActions(false);}}>
                 <span style={{fontSize:24}}>🗑</span>
                 <span style={{fontSize:12,fontWeight:600,color:"#f97676"}}>Eliminar</span>
               </button>
             </div>
-            <button style={{width:"100%",padding:"13px",borderRadius:14,background:"none",border:"1px solid #1a3060",color:"#8AACDC",fontSize:13,cursor:"pointer",fontFamily:"inherit"}} onClick={()=>setShowActions(false)}>Cancelar</button>
+            <button className="mi-press" style={{width:"100%",padding:"13px",borderRadius:14,background:"none",border:"1px solid #1a3060",color:"#8AACDC",fontSize:13,cursor:"pointer",fontFamily:"inherit"}} onClick={()=>setShowActions(false)}>Cancelar</button>
           </div>
         </div>,
         document.body
@@ -1659,7 +1676,7 @@ function NoteCard({ n, idx, onEdit, onPin, onArchive, onDelete, onMoveNote, onCo
       {n.archived&&(
         <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginTop:8,background:"#7c3aed12",border:"1px solid #a78bfa30",borderRadius:6+5 /* concéntrica: botón radio 6 + relleno 5 */,padding:"5px 5px 5px 8px"}}>
           <span style={{fontSize:11,color:"#a78bfa",fontWeight:600}}>📦 Archivada</span>
-          <button style={{background:"#7c3aed28",border:"1px solid #a78bfa50",color:"#a78bfa",borderRadius:6,padding:"2px 8px",fontSize:11,cursor:"pointer",fontFamily:"inherit",fontWeight:600}} onClick={e=>{e.stopPropagation();onArchive(n.id);}}>📤 Restaurar</button>
+          <button className="mi-press" style={{background:"#7c3aed28",border:"1px solid #a78bfa50",color:"#a78bfa",borderRadius:6,padding:"2px 8px",fontSize:11,cursor:"pointer",fontFamily:"inherit",fontWeight:600}} onClick={e=>{e.stopPropagation();onArchive(n.id);}}>📤 Restaurar</button>
         </div>
       )}
     </div>
@@ -1679,7 +1696,7 @@ function TrashView({ notes, onRestore, onPermanentDelete }) {
     <div style={{padding:"10px 12px 90px"}}>
       <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:14}}>
         <div style={{fontSize:12,color:"#f97676",fontWeight:700,textTransform:"uppercase",letterSpacing:1}}>🗑 {notes.length} nota{notes.length!==1?"s":""} en papelera</div>
-        <button style={{background:"#f9767618",border:"1px solid #f9767640",color:"#f97676",padding:"4px 12px",borderRadius:10,fontSize:11,cursor:"pointer",fontFamily:"inherit",fontWeight:600}} onClick={()=>notes.forEach(n=>onPermanentDelete(n.id))}>Vaciar todo</button>
+        <button className="mi-press" style={{background:"#f9767618",border:"1px solid #f9767640",color:"#f97676",padding:"4px 12px",borderRadius:10,fontSize:11,cursor:"pointer",fontFamily:"inherit",fontWeight:600}} onClick={()=>notes.forEach(n=>onPermanentDelete(n.id))}>Vaciar todo</button>
       </div>
       <div style={{display:"flex",flexDirection:"column",gap:8}}>
         {notes.map((n,i)=>(
@@ -1692,8 +1709,8 @@ function TrashView({ notes, onRestore, onPermanentDelete }) {
                 {n.deletedAt&&<div style={{fontSize:11,color:"#f97676",marginTop:3}}>Eliminada {timeSince(n.deletedAt)}</div>}
               </div>
               <div style={{display:"flex",gap:6,flexShrink:0}}>
-                <button style={{background:"#00f0ff15",border:"1px solid #00f0ff40",color:ACCENT,padding:"5px 10px",borderRadius:8,fontSize:11,cursor:"pointer",fontFamily:"inherit",fontWeight:700}} onClick={()=>onRestore(n.id)}>♻️ Restaurar</button>
-                <button style={{background:"#f9767618",border:"1px solid #f9767638",color:"#f97676",padding:"5px 8px",borderRadius:8,fontSize:11,cursor:"pointer",fontFamily:"inherit",fontWeight:700}} onClick={()=>{ if(window.confirm("¿Eliminar permanentemente esta nota?")) onPermanentDelete(n.id); }} title="Eliminar permanentemente">✕</button>
+                <button className="mi-press" style={{background:"#00f0ff15",border:"1px solid #00f0ff40",color:ACCENT,padding:"5px 10px",borderRadius:8,fontSize:11,cursor:"pointer",fontFamily:"inherit",fontWeight:700}} onClick={()=>onRestore(n.id)}>♻️ Restaurar</button>
+                <button className="mi-press" style={{background:"#f9767618",border:"1px solid #f9767638",color:"#f97676",padding:"5px 8px",borderRadius:8,fontSize:11,cursor:"pointer",fontFamily:"inherit",fontWeight:700}} onClick={()=>{ if(window.confirm("¿Eliminar permanentemente esta nota?")) onPermanentDelete(n.id); }} {...tip("Eliminar permanentemente")}>✕</button>
               </div>
             </div>
           </div>
@@ -1752,7 +1769,7 @@ function TiltStackView({ notes, onEdit, onPin, onArchive, onDelete }) {
         })}
       </div>
       <div style={{display:"flex",gap:14,marginTop:24,alignItems:"center"}}>
-        <button onClick={advance} style={{background:`${ACCENT}18`,border:`1px solid ${ACCENT}40`,color:ACCENT,padding:"8px 18px",borderRadius:20,fontSize:13,fontWeight:700,cursor:"pointer",fontFamily:"inherit"}}>Siguiente →</button>
+        <button className="mi-press" onClick={advance} style={{background:`${ACCENT}18`,border:`1px solid ${ACCENT}40`,color:ACCENT,padding:"8px 18px",borderRadius:20,fontSize:13,fontWeight:700,cursor:"pointer",fontFamily:"inherit"}}>Siguiente →</button>
         <span style={{fontSize:12,color:"#9ABCD8"}}>{topIdx+1} / {notes.length}</span>
       </div>
       <div style={{fontSize:12,color:"#6A8CC0",marginTop:8}}>Toca la tarjeta de arriba para abrirla</div>
@@ -1837,9 +1854,9 @@ function KanbanView({ notes, onEdit, onCreate }) {
           <div key={col} style={{minWidth:200,flex:"0 0 200px",...G.glass,borderRadius:10+10 /* concéntrica: contador radio 10 + relleno 10 */,padding:10,border:`1px solid ${colors[ci]}25`}}>
             <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:8}}>
               <span style={{fontSize:12,fontWeight:700,color:colors[ci]}}>{col}</span>
-              <span style={{background:`${colors[ci]}20`,color:colors[ci],fontSize:12,padding:"2px 7px",borderRadius:10,fontWeight:600}}>{colNotes.length}</span>
+              <span className="mi-num" style={{background:`${colors[ci]}20`,color:colors[ci],fontSize:12,padding:"2px 7px",borderRadius:10,fontWeight:600}}>{colNotes.length}</span>
             </div>
-            <button style={{width:"100%",background:"none",border:`1px dashed ${colors[ci]}40`,cursor:"pointer",color:`${colors[ci]}80`,padding:6,borderRadius:8,fontSize:12,marginBottom:8,fontFamily:"inherit"}} onClick={()=>onCreate({kanbanCol:col})}>+ Agregar</button>
+            <button className="mi-press" style={{width:"100%",background:"none",border:`1px dashed ${colors[ci]}40`,cursor:"pointer",color:`${colors[ci]}80`,padding:6,borderRadius:8,fontSize:12,marginBottom:8,fontFamily:"inherit"}} onClick={()=>onCreate({kanbanCol:col})}>+ Agregar</button>
             {colNotes.map((n,i)=>(
               <div key={n.id} className="anim-card hover-lift" style={{background:n.color||"#0a1520",borderRadius:10,padding:10,marginBottom:8,cursor:"pointer",border:`1px solid ${ACCENT}10`,animationDelay:`${i*40}ms`}} onClick={()=>onEdit(n)}>
                 <div style={{display:"flex",justifyContent:"space-between",marginBottom:6}}><span>{n.icon}</span>{n.reminder&&<span style={{fontSize:12}}>🔔</span>}</div>
@@ -2442,7 +2459,7 @@ function MindMapView({ notes, onEdit, mode="notes" }) {
           <span style={{fontSize:12,color:COLORS[allTags.indexOf(filterTag)%COLORS.length]||ACCENT}}>
             {filterTag ? `🔍 #${filterTag}` : `🎯 Nota seleccionada`}
           </span>
-          <button onClick={()=>{setFilterTag(null);setFocusNode(null);}} style={{background:"none",border:"none",color:"#f97676",fontSize:14,cursor:"pointer",lineHeight:1,padding:0}}>✕</button>
+          <button className="mi-press" onClick={()=>{setFilterTag(null);setFocusNode(null);}} style={{background:"none",border:"none",color:"#f97676",fontSize:14,cursor:"pointer",lineHeight:1,padding:0}}>✕</button>
         </div>
       )}
 
@@ -2450,7 +2467,7 @@ function MindMapView({ notes, onEdit, mode="notes" }) {
       {allTags.length > 0 && !showTagSphere && (
         <div style={{position:"absolute",bottom:16,left:10,display:"flex",flexDirection:"column",gap:5,zIndex:10}}>
           {allTags.slice(0,8).map((t,i)=>(
-            <button key={t} onClick={()=>{
+            <button className="mi-press" key={t} onClick={()=>{
               setFilterTag(filterTag===t?null:t);
               setFocusNode(null);
             }} style={{
@@ -2643,7 +2660,7 @@ function FolderEditModal({ folder, onSave, onClose, onDelete }) {
           {image && <div style={{ position: "absolute", inset: 0, background: "#00000050", display: "flex", alignItems: "center", justifyContent: "center", opacity: 0, transition: "opacity .15s" }} className="folder-img-hint"><span style={{ fontSize: 12, color: "#fff" }}>Cambiar</span></div>}
         </div>
         <input ref={fileRef} type="file" accept="image/*" style={{ display: "none" }} onChange={handleFile} />
-        {image && <button style={{ background: "none", border: "none", color: "#f97676", fontSize: 12, cursor: "pointer", marginTop: -8, marginBottom: 12, fontFamily: "inherit" }} onClick={() => setImage(null)}>Quitar imagen</button>}
+        {image && <button className="mi-press" style={{ background: "none", border: "none", color: "#f97676", fontSize: 12, cursor: "pointer", marginTop: -8, marginBottom: 12, fontFamily: "inherit" }} onClick={() => setImage(null)}>Quitar imagen</button>}
 
         <input value={name} onChange={e => setName(e.target.value)} placeholder="Nombre de la carpeta" style={{ width: "100%", background: "#080818", border: `1px solid ${ACCENT}30`, borderRadius: 10, padding: "10px 12px", color: TEXT.primary, fontSize: 14, fontFamily: "inherit", marginBottom: 14, boxSizing: "border-box" }} />
 
@@ -2651,13 +2668,13 @@ function FolderEditModal({ folder, onSave, onClose, onDelete }) {
           <div style={{ fontSize: 11, color: TEXT.muted, marginBottom: 6, textTransform: "uppercase", letterSpacing: 1 }}>Ícono</div>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 14 }}>
             {FOLDER_EMOJIS.map(em => (
-              <button key={em} onClick={() => setEmoji(em)} style={{ width: 34, height: 34, borderRadius: 9, fontSize: 17, background: emoji === em ? `${color}30` : "#080818", border: `1.5px solid ${emoji === em ? color : "transparent"}`, cursor: "pointer" }}>{em}</button>
+              <button className="mi-press" key={em} onClick={() => setEmoji(em)} style={{ width: 34, height: 34, borderRadius: 9, fontSize: 17, background: emoji === em ? `${color}30` : "#080818", border: `1.5px solid ${emoji === em ? color : "transparent"}`, cursor: "pointer" }}>{em}</button>
             ))}
           </div>
           <div style={{ fontSize: 11, color: TEXT.muted, marginBottom: 6, textTransform: "uppercase", letterSpacing: 1 }}>Color</div>
           <div style={{ display: "flex", gap: 8, marginBottom: 18 }}>
             {FOLDER_COLORS.map(c => (
-              <button key={c} onClick={() => setColor(c)} style={{ width: 26, height: 26, borderRadius: "50%", background: c, border: color === c ? "2.5px solid #fff" : "2.5px solid transparent", cursor: "pointer", boxShadow: color === c ? `0 0 8px ${c}` : "none" }} />
+              <button className="mi-press" key={c} onClick={() => setColor(c)} style={{ width: 26, height: 26, borderRadius: "50%", background: c, border: color === c ? "2.5px solid #fff" : "2.5px solid transparent", cursor: "pointer", boxShadow: color === c ? `0 0 8px ${c}` : "none" }} />
             ))}
           </div>
         </>)}
@@ -2669,7 +2686,7 @@ function FolderEditModal({ folder, onSave, onClose, onDelete }) {
               <div style={{ fontSize: 13, fontWeight: 700, color: isPrivate ? "#a78bfa" : TEXT.primary }}>🔒 Carpeta privada</div>
               <div style={{ fontSize: 11, color: TEXT.muted, marginTop: 2 }}>Requiere huella digital para abrirla</div>
             </div>
-            <button onClick={togglePrivate} style={{
+            <button className="mi-press" onClick={togglePrivate} style={{
               width: 46, height: 26, borderRadius: 13, border: "none", cursor: "pointer",
               background: isPrivate ? "#a78bfa" : "#1a2a5a",
               position: "relative", transition: "background .2s",
@@ -2685,9 +2702,9 @@ function FolderEditModal({ folder, onSave, onClose, onDelete }) {
         </div>
 
         <div style={{ display: "flex", gap: 8 }}>
-          {folder && <button style={{ background: "#f9767618", border: "1px solid #f9767640", color: "#f97676", padding: "11px 16px", borderRadius: 12, fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }} onClick={() => { if (window.confirm("¿Borrar esta carpeta? Las notas no se eliminarán.")) onDelete(folder.id); }}>🗑</button>}
-          <button style={{ flex: 1, background: "none", border: `1px solid ${ACCENT}30`, color: TEXT.muted, padding: "11px 16px", borderRadius: 12, fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }} onClick={onClose}>Cancelar</button>
-          <button disabled={!name.trim()} style={{ flex: 1, background: name.trim() ? ACCENT : "#1a2a5a", border: "none", color: name.trim() ? "#001018" : TEXT.faint, padding: "11px 16px", borderRadius: 12, fontSize: 13, fontWeight: 700, cursor: name.trim() ? "pointer" : "default", fontFamily: "inherit" }} onClick={() => name.trim() && onSave({ name: name.trim(), emoji, color, image, isPrivate })}>Guardar</button>
+          {folder && <button className="mi-press" style={{ background: "#f9767618", border: "1px solid #f9767640", color: "#f97676", padding: "11px 16px", borderRadius: 12, fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }} onClick={() => { if (window.confirm("¿Borrar esta carpeta? Las notas no se eliminarán.")) onDelete(folder.id); }}>🗑</button>}
+          <button className="mi-press" style={{ flex: 1, background: "none", border: `1px solid ${ACCENT}30`, color: TEXT.muted, padding: "11px 16px", borderRadius: 12, fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }} onClick={onClose}>Cancelar</button>
+          <button className="mi-press" disabled={!name.trim()} style={{ flex: 1, background: name.trim() ? ACCENT : "#1a2a5a", border: "none", color: name.trim() ? "#001018" : TEXT.faint, padding: "11px 16px", borderRadius: 12, fontSize: 13, fontWeight: 700, cursor: name.trim() ? "pointer" : "default", fontFamily: "inherit" }} onClick={() => name.trim() && onSave({ name: name.trim(), emoji, color, image, isPrivate })}>Guardar</button>
         </div>
       </div>
     </div>
@@ -2709,7 +2726,7 @@ function FolderMoveModal({ folders, note, onMove, onCopy, onClose, onCreateNew }
         {/* Mode toggle */}
         <div style={{display:"flex",gap:8,marginBottom:12}}>
           {[["move","📁","Mover"],["copy","📋","Copiar"]].map(([m,icon,label])=>(
-            <button key={m} onClick={()=>setMode(m)} style={{flex:1,padding:"10px 8px",borderRadius:14,border:`2px solid ${mode===m?ACCENT:"#1a3060"}`,background:mode===m?`${ACCENT}18`:"#0f1e30",color:mode===m?ACCENT:"#8AACDC",fontSize:13,fontWeight:700,cursor:"pointer",fontFamily:"inherit",display:"flex",alignItems:"center",justifyContent:"center",gap:6}}>
+            <button className="mi-press" key={m} onClick={()=>setMode(m)} style={{flex:1,padding:"10px 8px",borderRadius:14,border:`2px solid ${mode===m?ACCENT:"#1a3060"}`,background:mode===m?`${ACCENT}18`:"#0f1e30",color:mode===m?ACCENT:"#8AACDC",fontSize:13,fontWeight:700,cursor:"pointer",fontFamily:"inherit",display:"flex",alignItems:"center",justifyContent:"center",gap:6}}>
               <span style={{fontSize:18}}>{icon}</span>{label}
             </button>
           ))}
@@ -2720,12 +2737,12 @@ function FolderMoveModal({ folders, note, onMove, onCopy, onClose, onCreateNew }
         </div>
         {/* Folder list */}
         <div style={{maxHeight:"38vh",overflowY:"auto",display:"flex",flexDirection:"column",gap:6}}>
-          <button onClick={()=>doAction(null)} style={{display:"flex",alignItems:"center",gap:12,padding:"11px 14px",borderRadius:14,background:!note.folderId&&mode==="move"?`${ACCENT}15`:"#0f1e30",border:`1px solid ${!note.folderId&&mode==="move"?ACCENT+"40":"#1a3060"}`,cursor:"pointer",fontFamily:"inherit",textAlign:"left"}}>
+          <button className="mi-press" onClick={()=>doAction(null)} style={{display:"flex",alignItems:"center",gap:12,padding:"11px 14px",borderRadius:14,background:!note.folderId&&mode==="move"?`${ACCENT}15`:"#0f1e30",border:`1px solid ${!note.folderId&&mode==="move"?ACCENT+"40":"#1a3060"}`,cursor:"pointer",fontFamily:"inherit",textAlign:"left"}}>
             <span style={{fontSize:24,width:32,textAlign:"center"}}>🚫</span>
             <span style={{fontSize:14,color:TEXT.secondary,fontWeight:500}}>Sin carpeta</span>
           </button>
           {folders.map(f=>(
-            <button key={f.id} onClick={()=>doAction(f.id)} style={{display:"flex",alignItems:"center",gap:12,padding:"11px 14px 11px 11px",borderRadius:8+11 /* concéntrica: foto radio 8 + relleno 11 */,background:note.folderId===f.id&&mode==="move"?`${f.color}15`:"#0f1e30",border:`1px solid ${note.folderId===f.id&&mode==="move"?f.color+"40":"#1a3060"}`,cursor:"pointer",fontFamily:"inherit",textAlign:"left"}}>
+            <button className="mi-press" key={f.id} onClick={()=>doAction(f.id)} style={{display:"flex",alignItems:"center",gap:12,padding:"11px 14px 11px 11px",borderRadius:8+11 /* concéntrica: foto radio 8 + relleno 11 */,background:note.folderId===f.id&&mode==="move"?`${f.color}15`:"#0f1e30",border:`1px solid ${note.folderId===f.id&&mode==="move"?f.color+"40":"#1a3060"}`,cursor:"pointer",fontFamily:"inherit",textAlign:"left"}}>
               {f.image?<div style={{width:32,height:32,borderRadius:8,background:`url(${f.image}) center/cover`,flexShrink:0}}/>:<span style={{fontSize:24,width:32,textAlign:"center"}}>{f.emoji}</span>}
               <span style={{fontSize:14,color:TEXT.secondary,fontWeight:500,flex:1}}>{f.name}</span>
               {f.isPrivate&&<span style={{fontSize:12,color:"#a78bfa"}}>🔒</span>}
@@ -2734,8 +2751,8 @@ function FolderMoveModal({ folders, note, onMove, onCopy, onClose, onCreateNew }
         </div>
         {/* Actions row */}
         <div style={{display:"flex",gap:8,marginTop:12}}>
-          <button onClick={onCreateNew} style={{flex:1,background:"none",border:`1px dashed ${ACCENT}50`,color:ACCENT,padding:"11px",borderRadius:14,fontSize:13,cursor:"pointer",fontFamily:"inherit",fontWeight:600}}>+ Nueva carpeta</button>
-          <button onClick={onClose} style={{flex:1,background:"#0f1e30",border:"1px solid #1a3060",color:"#8AACDC",padding:"11px",borderRadius:14,fontSize:13,cursor:"pointer",fontFamily:"inherit"}}>Cancelar</button>
+          <button className="mi-press" onClick={onCreateNew} style={{flex:1,background:"none",border:`1px dashed ${ACCENT}50`,color:ACCENT,padding:"11px",borderRadius:14,fontSize:13,cursor:"pointer",fontFamily:"inherit",fontWeight:600}}>+ Nueva carpeta</button>
+          <button className="mi-press" onClick={onClose} style={{flex:1,background:"#0f1e30",border:"1px solid #1a3060",color:"#8AACDC",padding:"11px",borderRadius:14,fontSize:13,cursor:"pointer",fontFamily:"inherit"}}>Cancelar</button>
         </div>
       </div>
     </div>,
@@ -2761,16 +2778,16 @@ function NoteActionMenu({ note, folders, onMove, onCopy, onDelete, onClose }) {
         <div style={{width:40,height:4,background:"#2a3a5a",borderRadius:2,margin:"10px auto 16px"}}/>
         <div style={{fontSize:13,fontWeight:700,color:"#8AACDC",marginBottom:14,overflow:"hidden",whiteSpace:"nowrap",textOverflow:"ellipsis"}}>{note.icon} {note.title||"Sin título"}</div>
         <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8,marginBottom:8}}>
-          <button onClick={()=>setShowMove(true)} style={{display:"flex",flexDirection:"column",alignItems:"center",gap:6,padding:"16px 10px",borderRadius:16,background:`${ACCENT}12`,border:`1.5px solid ${ACCENT}40`,cursor:"pointer",fontFamily:"inherit"}}>
+          <button className="mi-press" onClick={()=>setShowMove(true)} style={{display:"flex",flexDirection:"column",alignItems:"center",gap:6,padding:"16px 10px",borderRadius:16,background:`${ACCENT}12`,border:`1.5px solid ${ACCENT}40`,cursor:"pointer",fontFamily:"inherit"}}>
             <span style={{fontSize:24}}>📁</span>
             <span style={{fontSize:12,fontWeight:600,color:ACCENT}}>Mover / Copiar</span>
           </button>
-          <button onClick={()=>{onDelete(note.id);onClose();}} style={{display:"flex",flexDirection:"column",alignItems:"center",gap:6,padding:"16px 10px",borderRadius:16,background:"#f9767612",border:"1.5px solid #f9767640",cursor:"pointer",fontFamily:"inherit"}}>
+          <button className="mi-press" onClick={()=>{onDelete(note.id);onClose();}} style={{display:"flex",flexDirection:"column",alignItems:"center",gap:6,padding:"16px 10px",borderRadius:16,background:"#f9767612",border:"1.5px solid #f9767640",cursor:"pointer",fontFamily:"inherit"}}>
             <span style={{fontSize:24}}>🗑</span>
             <span style={{fontSize:12,fontWeight:600,color:"#f97676"}}>Eliminar</span>
           </button>
         </div>
-        <button onClick={onClose} style={{width:"100%",padding:"13px",borderRadius:14,background:"none",border:"1px solid #1a3060",color:"#8AACDC",fontSize:13,cursor:"pointer",fontFamily:"inherit"}}>Cancelar</button>
+        <button className="mi-press" onClick={onClose} style={{width:"100%",padding:"13px",borderRadius:14,background:"none",border:"1px solid #1a3060",color:"#8AACDC",fontSize:13,cursor:"pointer",fontFamily:"inherit"}}>Cancelar</button>
       </div>
     </div>,
     document.body
@@ -2787,7 +2804,7 @@ function FoldersPanel({ notes, onEdit, onMoveNote }) {
     <div>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
         <div style={{ fontSize: 12, fontWeight: 700, color: ACCENT, textTransform: "uppercase", letterSpacing: 1 }}>📁 Carpetas</div>
-        <button onClick={() => setEditing({})} style={{ background: "none", border: "none", color: ACCENT, fontSize: 12, cursor: "pointer", fontFamily: "inherit", fontWeight: 600 }}>+ Nueva</button>
+        <button className="mi-press" onClick={() => setEditing({})} style={{ background: "none", border: "none", color: ACCENT, fontSize: 12, cursor: "pointer", fontFamily: "inherit", fontWeight: 600 }}>+ Nueva</button>
       </div>
       {folders.length === 0 && (
         <div style={{ ...G.glass, borderRadius: 14, padding: "18px", textAlign: "center", color: "#6A8CC0", fontSize: 13 }}>Aún no tienes carpetas. Crea una para organizar tus notas.</div>
@@ -2865,11 +2882,11 @@ function FoldersScreen({ notes, onEdit, onMoveNote, onCopyNote, onPin, onArchive
     return (
       <div style={{ padding: "14px 14px 90px", overflowY: "auto" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 16 }}>
-          <button onClick={() => setOpenFolder(null)} style={{ background: "none", border: "none", color: TEXT.muted, fontSize: 18, cursor: "pointer" }}>←</button>
+          <button className="mi-press" onClick={() => setOpenFolder(null)} style={{ background: "none", border: "none", color: TEXT.muted, fontSize: 18, cursor: "pointer" }}>←</button>
           <span style={{ fontSize: 20 }}>{folder ? (folder.image ? "🖼" : folder.emoji) : "🚫"}</span>
           <div style={{ fontSize: 16, fontWeight: 700, color: TEXT.primary, flex: 1 }}>{folder ? folder.name : "Sin carpeta"}{folder?.isPrivate && <span style={{ fontSize: 12, color: "#a78bfa", marginLeft: 6 }}>🔒</span>}</div>
           {openFolder !== "none" && (
-            <button onClick={() => onCreate({ folderId: openFolder })} style={{ background: `${ACCENT}18`, border: `1px solid ${ACCENT}40`, color: ACCENT, padding: "6px 12px", borderRadius: 10, fontSize: 12, fontWeight: 700, cursor: "pointer", fontFamily: "inherit", whiteSpace: "nowrap" }}>+ Nota</button>
+            <button className="mi-press" onClick={() => onCreate({ folderId: openFolder })} style={{ background: `${ACCENT}18`, border: `1px solid ${ACCENT}40`, color: ACCENT, padding: "6px 12px", borderRadius: 10, fontSize: 12, fontWeight: 700, cursor: "pointer", fontFamily: "inherit", whiteSpace: "nowrap" }}>+ Nota</button>
           )}
         </div>
         {list.length === 0 && <Empty />}
@@ -2905,7 +2922,7 @@ function FoldersScreen({ notes, onEdit, onMoveNote, onCopyNote, onPin, onArchive
     <div style={{ padding: "14px 14px 90px", overflowY: "auto" }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
         <div style={{ fontSize: 18, fontWeight: 700, color: TEXT.primary }}>📁 Mis Carpetas</div>
-        <button onClick={() => setEditing({})} style={{ background: `${ACCENT}18`, border: `1px solid ${ACCENT}40`, color: ACCENT, padding: "6px 12px", borderRadius: 10, fontSize: 12, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>+ Nueva carpeta</button>
+        <button className="mi-press" onClick={() => setEditing({})} style={{ background: `${ACCENT}18`, border: `1px solid ${ACCENT}40`, color: ACCENT, padding: "6px 12px", borderRadius: 10, fontSize: 12, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>+ Nueva carpeta</button>
       </div>
 
       {bioError && (
@@ -2927,7 +2944,7 @@ function FoldersScreen({ notes, onEdit, onMoveNote, onCopyNote, onPin, onArchive
             <div key={f.id} className="anim-card hover-lift" style={{ ...G.glass, borderRadius: 16, overflow: "hidden", cursor: "pointer", animationDelay: `${i * 50}ms`, opacity: isLocked ? 0.85 : 1 }} onClick={() => handleOpenFolder(f)}>
               <div style={{ height: 70, background: isLocked ? "#1a0a3a" : (f.image ? `url(${f.image}) center/cover` : `${f.color}18`), display: "flex", alignItems: "center", justifyContent: "center", position: "relative" }}>
                 {isLocked ? <span style={{ fontSize: 32 }}>🔒</span> : (!f.image && <span style={{ fontSize: 28 }}>{f.emoji}</span>)}
-                <button onClick={(e) => { e.stopPropagation(); setEditing(f); }} style={{ position: "absolute", top: 6, right: 6, background: "#00001870", border: "none", color: "#fff", borderRadius: 6, width: 22, height: 22, fontSize: 11, cursor: "pointer" }}>✎</button>
+                <button className="mi-press" onClick={(e) => { e.stopPropagation(); setEditing(f); }} style={{ position: "absolute", top: 6, right: 6, background: "#00001870", border: "none", color: "#fff", borderRadius: 6, width: 22, height: 22, fontSize: 11, cursor: "pointer" }}>✎</button>
                 {f.isPrivate && <span style={{ position: "absolute", top: 6, left: 6, fontSize: 12, color: "#a78bfa" }}>🔒</span>}
               </div>
               <div style={{ padding: "8px 10px" }}>
@@ -3179,7 +3196,7 @@ function LinkedNotesSelector({ note, allNotes, onUpdate }) {
             <div key={n.id} style={{display:"flex",alignItems:"center",gap:8,padding:"6px 8px",borderRadius:8,background:`${ACCENT}10`,border:`1px solid ${ACCENT}25`,marginBottom:4}}>
               <span style={{fontSize:16}}>{n.icon}</span>
               <span style={{fontSize:12,color:TEXT.primary,flex:1,overflow:"hidden",whiteSpace:"nowrap",textOverflow:"ellipsis"}}>{n.title||"Sin título"}</span>
-              <button onClick={()=>toggle(n.id)} style={{background:"none",border:"none",color:"#f97676",fontSize:14,cursor:"pointer",padding:0,lineHeight:1}}>✕</button>
+              <button className="mi-press" onClick={()=>toggle(n.id)} style={{background:"none",border:"none",color:"#f97676",fontSize:14,cursor:"pointer",padding:0,lineHeight:1}}>✕</button>
             </div>
           ))}
         </div>
@@ -3192,7 +3209,7 @@ function LinkedNotesSelector({ note, allNotes, onUpdate }) {
       {search.length >= 1 && (
         <div style={{maxHeight:140,overflowY:"auto",display:"flex",flexDirection:"column",gap:3}}>
           {candidates.slice(0,8).map(n=>(
-            <button key={n.id} onClick={()=>toggle(n.id)} style={{display:"flex",alignItems:"center",gap:8,padding:"7px 8px",borderRadius:8,background:linked.includes(n.id)?`${ACCENT}18`:"#0f1e30",border:`1px solid ${linked.includes(n.id)?ACCENT+"40":"#1a3060"}`,cursor:"pointer",fontFamily:"inherit",textAlign:"left"}}>
+            <button className="mi-press" key={n.id} onClick={()=>toggle(n.id)} style={{display:"flex",alignItems:"center",gap:8,padding:"7px 8px",borderRadius:8,background:linked.includes(n.id)?`${ACCENT}18`:"#0f1e30",border:`1px solid ${linked.includes(n.id)?ACCENT+"40":"#1a3060"}`,cursor:"pointer",fontFamily:"inherit",textAlign:"left"}}>
               <span style={{fontSize:16}}>{n.icon}</span>
               <span style={{fontSize:12,color:linked.includes(n.id)?ACCENT:TEXT.secondary,flex:1,overflow:"hidden",whiteSpace:"nowrap",textOverflow:"ellipsis"}}>{n.title||"Sin título"}</span>
               <span style={{fontSize:12,color:linked.includes(n.id)?"#f97676":ACCENT}}>{linked.includes(n.id)?"✓ Vinculada":"+ Vincular"}</span>
@@ -3225,7 +3242,7 @@ function ContextualSidebar({ note, allNotes, onClose, onUpdate, showToast, bodyF
         {/* Header */}
         <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",padding:"14px 16px 12px",borderBottom:`1px solid ${ACCENT}15`}}>
           <span style={{fontSize:13,fontWeight:700,color:TEXT.primary}}>Panel de nota</span>
-          <button style={{background:"none",border:"none",cursor:"pointer",color:TEXT.muted,padding:4,fontSize:16}} onClick={close}>✕</button>
+          <button className="mi-press" style={{background:"none",border:"none",cursor:"pointer",color:TEXT.muted,padding:4,fontSize:16}} onClick={close}>✕</button>
         </div>
 
         {/* Metadatos */}
@@ -3260,13 +3277,13 @@ function ContextualSidebar({ note, allNotes, onClose, onUpdate, showToast, bodyF
         {/* Recordatorio rápido */}
         <div className="ctx-section">
           <div className="ctx-section-title">🔔 Recordatorio</div>
-          <button onClick={()=>{ onClose(); onOpenReminder&&onOpenReminder(); }} style={{width:"100%",background:`${ACCENT}12`,border:`1px solid ${ACCENT}35`,color:note.reminder?ACCENT:TEXT.muted,padding:"9px 12px",borderRadius:10,fontSize:12,fontWeight:600,cursor:"pointer",fontFamily:"inherit",textAlign:"left"}}>
+          <button className="mi-press" onClick={()=>{ onClose(); onOpenReminder&&onOpenReminder(); }} style={{width:"100%",background:`${ACCENT}12`,border:`1px solid ${ACCENT}35`,color:note.reminder?ACCENT:TEXT.muted,padding:"9px 12px",borderRadius:10,fontSize:12,fontWeight:600,cursor:"pointer",fontFamily:"inherit",textAlign:"left"}}>
             {note.reminder
               ? `🔔 ${new Date(note.reminder).toLocaleString("es",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}${note.recurrence?` · ${RECURRENCE_OPTS.find(r=>r.id===note.recurrence.type)?.label||""}`:""}`
               : "📅 Configurar recordatorio..."}
           </button>
           {note.reminder&&(
-            <button style={{background:"none",border:"none",color:"#f97676",fontSize:12,cursor:"pointer",marginTop:6,fontFamily:"inherit"}} onClick={()=>{onUpdate("reminder",null);onUpdate("recurrence",null);showToast("🔔 Recordatorio eliminado");}}>Quitar recordatorio</button>
+            <button className="mi-press" style={{background:"none",border:"none",color:"#f97676",fontSize:12,cursor:"pointer",marginTop:6,fontFamily:"inherit"}} onClick={()=>{onUpdate("reminder",null);onUpdate("recurrence",null);showToast("🔔 Recordatorio eliminado");}}>Quitar recordatorio</button>
           )}
         </div>
 
@@ -3312,7 +3329,7 @@ function ContextualSidebar({ note, allNotes, onClose, onUpdate, showToast, bodyF
               {label:"📦 "+(note.archived?"Desarchivar":"Archivar nota"), action:()=>{onUpdate("archived",!note.archived);showToast(note.archived?"📤 Desarchivada":"📦 Archivada");}},
               {label:"🔒 "+(note.locked?"Desbloquear":"Hacer privada"), action:()=>{onUpdate("locked",!note.locked);showToast(note.locked?"🔓 Desbloqueada":"🔒 Protegida");}},
             ].map((a,i)=>(
-              <button key={i} style={{background:`${ACCENT}10`,border:`1px solid ${ACCENT}20`,cursor:"pointer",color:TEXT.secondary,padding:"8px 12px",borderRadius:10,fontSize:12,textAlign:"left",fontFamily:"inherit",transition:"all .15s"}} onMouseEnter={e=>e.target.style.background=`${ACCENT}1e`} onMouseLeave={e=>e.target.style.background=`${ACCENT}10`} onClick={a.action}>{a.label}</button>
+              <button className="mi-press" key={i} style={{background:`${ACCENT}10`,border:`1px solid ${ACCENT}20`,cursor:"pointer",color:TEXT.secondary,padding:"8px 12px",borderRadius:10,fontSize:12,textAlign:"left",fontFamily:"inherit",transition:"all .15s"}} onMouseEnter={e=>e.target.style.background=`${ACCENT}1e`} onMouseLeave={e=>e.target.style.background=`${ACCENT}10`} onClick={a.action}>{a.label}</button>
             ))}
           </div>
         </div>
@@ -3358,7 +3375,7 @@ function ContextualSidebar({ note, allNotes, onClose, onUpdate, showToast, bodyF
           {/* Preset chips */}
           <div style={{display:"flex", gap:6, marginTop:10, flexWrap:"wrap"}}>
             {[{label:"Pequeño",v:13},{label:"Normal",v:16},{label:"Cómodo",v:18},{label:"Grande",v:21}].map(({label,v})=>(
-              <button key={v}
+              <button className="mi-press" key={v}
                 style={{
                   padding:"4px 10px", borderRadius:20, fontSize:11, cursor:"pointer",
                   fontFamily:"inherit", fontWeight:600, transition:"all .15s",
@@ -3385,7 +3402,7 @@ function ZenMode({ note, onClose, bodyFontSize, allNotes, onOpenNote }) {
   return(
     <div className="zen-overlay">
       <div style={{position:"fixed",top:16,right:16,zIndex:360}}>
-        <button style={{background:`${ACCENT}20`,border:`1px solid ${ACCENT}40`,color:ACCENT,padding:"8px 16px",borderRadius:20,cursor:"pointer",fontSize:12,fontFamily:"inherit",fontWeight:600}} onClick={onClose}>✕ Salir del Zen</button>
+        <button className="mi-press" style={{background:`${ACCENT}20`,border:`1px solid ${ACCENT}40`,color:ACCENT,padding:"8px 16px",borderRadius:20,cursor:"pointer",fontSize:12,fontFamily:"inherit",fontWeight:600}} onClick={onClose}>✕ Salir del Zen</button>
       </div>
       <div className="zen-title">{note.icon} {note.title||"Sin título"}</div>
       {note.tags.length>0&&(
@@ -3412,7 +3429,7 @@ function ZenMode({ note, onClose, bodyFontSize, allNotes, onOpenNote }) {
             <div style={{fontSize:12,color:TEXT.muted,fontWeight:700,letterSpacing:1,marginBottom:10}}>🔗 NOTAS QUE ENLAZAN AQUÍ</div>
             <div style={{display:"flex",flexWrap:"wrap",gap:8}}>
               {zenBacklinks.map(n=>(
-                <button key={n.id} onClick={()=>onOpenNote&&onOpenNote(n)} style={{display:"flex",alignItems:"center",gap:6,background:`${ACCENT}10`,border:`1px solid ${ACCENT}30`,borderRadius:8,padding:"6px 12px",cursor:"pointer",fontFamily:"inherit"}}>
+                <button className="mi-press" key={n.id} onClick={()=>onOpenNote&&onOpenNote(n)} style={{display:"flex",alignItems:"center",gap:6,background:`${ACCENT}10`,border:`1px solid ${ACCENT}30`,borderRadius:8,padding:"6px 12px",cursor:"pointer",fontFamily:"inherit"}}>
                   <span style={{fontSize:15}}>{n.icon||"📝"}</span>
                   <span style={{fontSize:13,color:ACCENT}}>{n.title||"Sin título"}</span>
                 </button>
@@ -3434,7 +3451,7 @@ function CheckItem({ c, ci, bodyFontSize, onToggle, onDelete, onEdit, ACCENT, G,
   const commit = () => { setEditing(false); if (val.trim() && val.trim() !== c.text) onEdit(val.trim()); else setVal(c.text); };
   return (
     <div style={{display:"flex",alignItems:"center",gap:10,...G.glass,borderRadius:10,padding:"10px 12px",marginBottom:6,border:`1px solid ${editing?"#00f0ff40":ACCENT+"15"}`,transition:"all .2s",animationDelay:`${ci*30}ms`}} className="anim-card">
-      <button style={{background:"none",border:"none",cursor:"pointer",fontSize:20,padding:0,flexShrink:0}} onClick={onToggle}>⬜</button>
+      <button className="mi-press" style={{background:"none",border:"none",cursor:"pointer",fontSize:20,padding:0,flexShrink:0}} onClick={onToggle}>⬜</button>
       {editing ? (
         <input
           ref={inputRef}
@@ -3448,8 +3465,8 @@ function CheckItem({ c, ci, bodyFontSize, onToggle, onDelete, onEdit, ACCENT, G,
         <span style={{flex:1,fontSize:bodyFontSize,color:TEXT.primary,lineHeight:1.5,cursor:"text"}} onClick={()=>setEditing(true)}>{c.text}</span>
       )}
       {editing
-        ? <button style={{background:"none",border:"none",cursor:"pointer",color:"#6feab1",fontSize:14,padding:2,fontWeight:700}} onClick={commit}>✓</button>
-        : <button style={{background:"none",border:"none",cursor:"pointer",color:TEXT.faint,fontSize:14,padding:2}} onClick={onDelete}>✕</button>
+        ? <button className="mi-press" style={{background:"none",border:"none",cursor:"pointer",color:"#6feab1",fontSize:14,padding:2,fontWeight:700}} onClick={commit}>✓</button>
+        : <button className="mi-press" style={{background:"none",border:"none",cursor:"pointer",color:TEXT.faint,fontSize:14,padding:2}} onClick={onDelete}>✕</button>
       }
     </div>
   );
@@ -3461,7 +3478,7 @@ function CompletedSection({ checklist, bodyFontSize, onToggle, onDelete, ACCENT,
   const done = checklist.filter(c => c.done);
   return (
     <div style={{marginTop:12}}>
-      <button onClick={()=>setOpen(o=>!o)} style={{display:"flex",alignItems:"center",gap:8,background:"none",border:"none",cursor:"pointer",fontFamily:"inherit",padding:"6px 0",width:"100%"}}>
+      <button className="mi-press" onClick={()=>setOpen(o=>!o)} style={{display:"flex",alignItems:"center",gap:8,background:"none",border:"none",cursor:"pointer",fontFamily:"inherit",padding:"6px 0",width:"100%"}}>
         <span style={{fontSize:14,color:"#8AACDC",transition:"transform .2s",display:"inline-block",transform:open?"rotate(90deg)":"rotate(0deg)"}}>▶</span>
         <span style={{fontSize:13,color:"#8AACDC",fontWeight:600}}>{done.length} completado{done.length!==1?"s":""}</span>
         <div style={{flex:1,height:1,background:"#1a3060",marginLeft:6}}/>
@@ -3470,9 +3487,9 @@ function CompletedSection({ checklist, bodyFontSize, onToggle, onDelete, ACCENT,
         <div style={{marginTop:4}}>
           {done.map((c,ci)=>(
             <div key={c.id} style={{display:"flex",alignItems:"center",gap:10,...G.glass,borderRadius:10,padding:"10px 12px",marginBottom:6,border:`1px solid ${ACCENT}18`,opacity:0.55,transition:"all .2s"}}>
-              <button style={{background:"none",border:"none",cursor:"pointer",fontSize:20,padding:0,flexShrink:0}} onClick={()=>onToggle(c.id)}>✅</button>
+              <button className="mi-press" style={{background:"none",border:"none",cursor:"pointer",fontSize:20,padding:0,flexShrink:0}} onClick={()=>onToggle(c.id)}>✅</button>
               <span style={{flex:1,fontSize:bodyFontSize,color:TEXT.muted,textDecoration:"line-through",lineHeight:1.5}}>{c.text}</span>
-              <button style={{background:"none",border:"none",cursor:"pointer",color:TEXT.faint,fontSize:14,padding:2}} onClick={()=>onDelete(c.id)}>✕</button>
+              <button className="mi-press" style={{background:"none",border:"none",cursor:"pointer",color:TEXT.faint,fontSize:14,padding:2}} onClick={()=>onDelete(c.id)}>✕</button>
             </div>
           ))}
         </div>
@@ -3572,7 +3589,12 @@ function ReminderModal({ note, onSave, onClose }) {
   const handleConnectTelegram = () => {
     const ok = window.__telegramConnect?.(tgChatIdInput);
     if(ok){ setTgConnected(true); setTgChatIdInput(""); }
-    else setErr("Ese código no parece válido. Escríbele /vincular al bot de Telegram y pega el código que empieza con v1.");
+    else {
+      setErr("Ese código no parece válido. Escríbele /vincular al bot de Telegram y pega el código que empieza con v1.");
+      // 24 Sacudida de error: el campo tiembla y queda marcado; el texto de arriba dice por qué.
+      const campo = document.getElementById("tg-chat-id");
+      if (campo) { campo.setAttribute("aria-invalid", "true"); campo.setAttribute("aria-describedby", "rem-err"); window.MI?.shake(campo); campo.focus(); }
+    }
   };
   const handleDisconnectTelegram = () => {
     window.__telegramDisconnect?.();
@@ -3607,26 +3629,27 @@ function ReminderModal({ note, onSave, onClose }) {
 
   return (
     <div style={{position:"fixed",inset:0,zIndex:600,background:"#000000b0",display:"flex",alignItems:"center",justifyContent:"center",padding:"16px"}} onClick={onClose}>
-      <div style={{...G.glass,width:"100%",maxWidth:480,borderRadius:20,padding:"20px 18px 24px",maxHeight:"82vh",overflowY:"auto"}} onClick={e=>e.stopPropagation()}>
+      <div data-mi="borde" style={{...G.glass,width:"100%",maxWidth:480,borderRadius:20,padding:"20px 18px 24px",maxHeight:"82vh",overflowY:"auto"}} onClick={e=>e.stopPropagation()}>
         <div style={{fontSize:16,fontWeight:700,color:"#e0e8ff",marginBottom:16}}>🔔 Recordatorio</div>
 
         {/* Estado de conexión con Google Calendar */}
         {tgConnected ? (
           <div style={{display:"flex",alignItems:"center",gap:8,background:"#4ade8014",border:"1px solid #4ade8030",borderRadius:10,padding:"8px 12px",marginBottom:16,fontSize:12,color:"#6feab1"}}>
             <span>✅ Conectado a Telegram</span>
-            <button onClick={handleDisconnectTelegram} style={{marginLeft:"auto",background:"none",border:"none",color:"#8AACDC",fontSize:11,cursor:"pointer",textDecoration:"underline"}}>Desconectar</button>
+            <button className="mi-press" onClick={handleDisconnectTelegram} style={{marginLeft:"auto",background:"none",border:"none",color:"#8AACDC",fontSize:11,cursor:"pointer",textDecoration:"underline"}}>Desconectar</button>
           </div>
         ) : (
           <div style={{background:`${ACCENT}0a`,border:`1px solid ${ACCENT}30`,borderRadius:8+10 /* concéntrica: campo y botón radio 8 + relleno 10 */,padding:10,marginBottom:16}}>
             <div style={{fontSize:12,color:ACCENT,fontWeight:700,marginBottom:8}}>✈️ Conectar Telegram para recibir el aviso aunque la app esté cerrada</div>
             <div style={{display:"flex",gap:6}}>
               <input
+                id="tg-chat-id"
                 value={tgChatIdInput}
-                onChange={e=>setTgChatIdInput(e.target.value)}
+                onChange={e=>{e.target.removeAttribute("aria-invalid");setTgChatIdInput(e.target.value);}}
                 placeholder="Código de /vincular del bot (v1.…)"
                 style={{flex:1,background:"#00003a",border:`1px solid ${ACCENT}30`,color:"#e0e8ff",padding:"7px 10px",borderRadius:8,fontSize:12,fontFamily:"inherit",outline:"none"}}
               />
-              <button onClick={handleConnectTelegram} style={{background:`${ACCENT}20`,border:`1px solid ${ACCENT}50`,color:ACCENT,padding:"7px 14px",borderRadius:8,fontSize:12,fontWeight:700,cursor:"pointer",fontFamily:"inherit"}}>Conectar</button>
+              <button className="mi-press" onClick={handleConnectTelegram} style={{background:`${ACCENT}20`,border:`1px solid ${ACCENT}50`,color:ACCENT,padding:"7px 14px",borderRadius:8,fontSize:12,fontWeight:700,cursor:"pointer",fontFamily:"inherit"}}>Conectar</button>
             </div>
           </div>
         )}
@@ -3653,7 +3676,7 @@ function ReminderModal({ note, onSave, onClose }) {
         <div style={{fontSize:11,color:"#8AACDC",textTransform:"uppercase",letterSpacing:1,marginBottom:8}}>Repetición</div>
         <div style={{display:"flex",gap:6,flexWrap:"wrap",marginBottom:16}}>
           {RECURRENCE_OPTS.map(r=>(
-            <button key={r.id} onClick={()=>setRecType(r.id)} style={{
+            <button className="mi-press" key={r.id} onClick={()=>setRecType(r.id)} style={{
               padding:"7px 13px",borderRadius:20,border:`1.5px solid ${recType===r.id?ACCENT:"#1a2a5a"}`,
               background:recType===r.id?`${ACCENT}18`:"none",color:recType===r.id?ACCENT:TEXT.muted,
               fontSize:12,fontWeight:recType===r.id?700:400,cursor:"pointer",fontFamily:"inherit",
@@ -3672,7 +3695,7 @@ function ReminderModal({ note, onSave, onClose }) {
               {times.map(t=>(
                 <div key={t} style={{background:`${ACCENT}15`,border:`1px solid ${ACCENT}35`,color:ACCENT,borderRadius:20,padding:"4px 12px",fontSize:13,fontWeight:600,display:"flex",alignItems:"center",gap:6}}>
                   {t}
-                  <button onClick={()=>removeTime(t)} style={{background:"none",border:"none",color:"#f97676",cursor:"pointer",fontSize:14,lineHeight:1,padding:0}}>×</button>
+                  <button className="mi-press" onClick={()=>removeTime(t)} style={{background:"none",border:"none",color:"#f97676",cursor:"pointer",fontSize:14,lineHeight:1,padding:0}}>×</button>
                 </div>
               ))}
               {times.length===0&&<span style={{color:"#6A8CC0",fontSize:12}}>Sin horarios — agrega al menos uno</span>}
@@ -3681,19 +3704,19 @@ function ReminderModal({ note, onSave, onClose }) {
               <ScrollPicker items={hours} value={addH} onChange={setAddH} width={54} />
               <span style={{color:ACCENT,fontWeight:700,fontSize:18}}>:</span>
               <ScrollPicker items={mins}  value={addM} onChange={setAddM} width={54} />
-              <button onClick={addTime} style={{flex:1,background:`${ACCENT}20`,border:`1px solid ${ACCENT}50`,color:ACCENT,padding:"8px 10px",borderRadius:10,fontSize:12,fontWeight:700,cursor:"pointer",fontFamily:"inherit"}}>+ Agregar hora</button>
+              <button className="mi-press" onClick={addTime} style={{flex:1,background:`${ACCENT}20`,border:`1px solid ${ACCENT}50`,color:ACCENT,padding:"8px 10px",borderRadius:10,fontSize:12,fontWeight:700,cursor:"pointer",fontFamily:"inherit"}}>+ Agregar hora</button>
             </div>
           </div>
         )}
 
-        {err&&<div style={{color:"#f97676",fontSize:12,marginBottom:10,textAlign:"center"}}>{err}</div>}
+        {err&&<div id="rem-err" role="alert" style={{color:"#f97676",fontSize:12,marginBottom:10,textAlign:"center"}}>{err}</div>}
 
         <div style={{display:"flex",gap:8,marginTop:4}}>
           {note.reminder&&(
-            <button onClick={()=>onSave(null,null)} style={{background:"#f9767612",border:"1px solid #f9767640",color:"#f97676",padding:"11px 14px",borderRadius:12,fontSize:12,fontWeight:700,cursor:"pointer",fontFamily:"inherit"}}>Borrar</button>
+            <button className="mi-press" onClick={()=>onSave(null,null)} style={{background:"#f9767612",border:"1px solid #f9767640",color:"#f97676",padding:"11px 14px",borderRadius:12,fontSize:12,fontWeight:700,cursor:"pointer",fontFamily:"inherit"}}>Borrar</button>
           )}
-          <button onClick={onClose} style={{flex:1,background:"none",border:`1px solid ${ACCENT}25`,color:TEXT.muted,padding:"11px 14px",borderRadius:12,fontSize:13,fontWeight:600,cursor:"pointer",fontFamily:"inherit"}}>Cancelar</button>
-          <button onClick={handleSave} disabled={recType!=="once"&&times.length===0} style={{flex:2,background:ACCENT,border:"none",color:"#001018",padding:"11px 14px",borderRadius:12,fontSize:13,fontWeight:700,cursor:"pointer",fontFamily:"inherit",opacity:recType!=="once"&&times.length===0?0.4:1}}>Establecer</button>
+          <button className="mi-press" onClick={onClose} style={{flex:1,background:"none",border:`1px solid ${ACCENT}25`,color:TEXT.muted,padding:"11px 14px",borderRadius:12,fontSize:13,fontWeight:600,cursor:"pointer",fontFamily:"inherit"}}>Cancelar</button>
+          <button className="mi-press" onClick={handleSave} disabled={recType!=="once"&&times.length===0} style={{flex:2,background:ACCENT,border:"none",color:"#001018",padding:"11px 14px",borderRadius:12,fontSize:13,fontWeight:700,cursor:"pointer",fontFamily:"inherit",opacity:recType!=="once"&&times.length===0?0.4:1}}>Establecer</button>
         </div>
       </div>
     </div>
@@ -4180,22 +4203,22 @@ function EditorScreen({ note, setNote, onSave, onDelete, onArchive, onBack, show
         {/* ── STICKY HEADER (solo lectura) */}
         <div style={{...G.glass,position:"sticky",top:0,zIndex:50,borderBottom:`1px solid ${ACCENT}15`}}>
           <div style={{display:"flex",alignItems:"center",gap:4,padding:"8px 10px",flexWrap:"wrap"}}>
-            <button title="Cerrar" className="nb-icon" style={{color:"#f97676"}} onClick={onBack}>❌</button>
+            <button {...tip("Cerrar")} className="nb-icon mi-press" style={{color:"#f97676"}} onClick={onBack}>❌</button>
 
             <span style={{fontSize:11,color:TEXT.muted,fontWeight:700,letterSpacing:1,background:`${ACCENT}10`,border:`1px solid ${ACCENT}20`,padding:"4px 9px",borderRadius:8,flexShrink:0}}>👁 VISTA</span>
 
             {/* Archivar */}
-            <button title={note.archived?"Restaurar nota":"Archivar nota"} style={{background:note.archived?"#a78bfa20":"#7c3aed18",border:`1px solid ${note.archived?"#a78bfa50":"#7c3aed40"}`,cursor:"pointer",color:note.archived?"#a78bfa":"#9d6bfa",padding:"4px 8px",borderRadius:8,display:"flex",alignItems:"center",gap:2,fontSize:14,flexShrink:0}} onClick={()=>{onArchive(note.id);showToast(note.archived?"📤 Nota restaurada":"📦 Nota archivada");onBack();}}>
+            <button className="mi-press" {...tip(note.archived?"Restaurar nota":"Archivar nota")} style={{background:note.archived?"#a78bfa20":"#7c3aed18",border:`1px solid ${note.archived?"#a78bfa50":"#7c3aed40"}`,cursor:"pointer",color:note.archived?"#a78bfa":"#9d6bfa",padding:"4px 8px",borderRadius:8,display:"flex",alignItems:"center",gap:2,fontSize:14,flexShrink:0}} onClick={()=>{onArchive(note.id);showToast(note.archived?"📤 Nota restaurada":"📦 Nota archivada");onBack();}}>
               <span>{note.archived?"📤":"📦"}</span>
             </button>
 
             {/* Eliminar */}
-            <button title="Eliminar nota" style={{background:"#f9767618",border:"1px solid #f9767638",cursor:"pointer",color:"#f97676",padding:"4px 8px",borderRadius:8,display:"flex",alignItems:"center",flexShrink:0}} onClick={()=>onDelete(note.id)}>
+            <button className="mi-press" {...tip("Eliminar nota")} style={{background:"#f9767618",border:"1px solid #f9767638",cursor:"pointer",color:"#f97676",padding:"4px 8px",borderRadius:8,display:"flex",alignItems:"center",flexShrink:0}} onClick={()=>onDelete(note.id)}>
               <span style={{fontSize:15}}>🗑️</span>
             </button>
 
             {/* Editar */}
-            <button title="Editar nota" style={{background:`${ACCENT}28`,border:`1px solid ${ACCENT}60`,cursor:"pointer",padding:"7px 16px",borderRadius:20,fontSize:14,fontWeight:700,color:ACCENT,flexShrink:0,marginLeft:"auto",display:"flex",alignItems:"center",gap:6,lineHeight:1,fontFamily:"inherit"}} onClick={()=>setEditing(true)}>
+            <button className="mi-press" {...tip("Editar nota")} style={{background:`${ACCENT}28`,border:`1px solid ${ACCENT}60`,cursor:"pointer",padding:"7px 16px",borderRadius:20,fontSize:14,fontWeight:700,color:ACCENT,flexShrink:0,marginLeft:"auto",display:"flex",alignItems:"center",gap:6,lineHeight:1,fontFamily:"inherit"}} onClick={()=>setEditing(true)}>
               ✏️ Editar
             </button>
           </div>
@@ -4313,45 +4336,45 @@ function EditorScreen({ note, setNote, onSave, onDelete, onArchive, onBack, show
       <div style={{...G.glass,position:"sticky",top:0,zIndex:50,borderBottom:`1px solid ${ACCENT}15`}}>
         {/* Row 1: back + view tabs + actions */}
         <div style={{display:"flex",alignItems:"center",gap:2,padding:"8px 10px",flexWrap:"wrap"}}>
-          <button title="Cerrar" className="nb-icon" style={{color:"#f97676"}} onClick={onBack}>❌</button>
+          <button {...tip("Cerrar")} className="nb-icon mi-press" style={{color:"#f97676"}} onClick={onBack}>❌</button>
 
           {/* View mode tabs + Recordatorio al costado de Zen */}
           <div style={{display:"flex",gap:1,flexShrink:0}}>
             {[{id:"write",icon:"📝",tip:"Editar"},{id:"zen",icon:"🌌",tip:"Zen"}].map(m=>(
-              <button key={m.id} className={`view-tab${viewMode===m.id?" active":""}`} onClick={()=>setViewMode(m.id)} title={m.tip}>
+              <button key={m.id} className={`mi-press view-tab${viewMode===m.id?" active":""}`} onClick={()=>setViewMode(m.id)} {...tip(m.tip)}>
                 {m.icon}
               </button>
             ))}
-            <button className="view-tab" title="Recordatorio" onClick={()=>{setShowReminderModal(true);setShowEmoji(false);setShowColor(false);setShowReminder(false);}} style={{position:"relative"}}>
+            <button className="view-tab mi-press" {...tip("Recordatorio")} onClick={()=>{setShowReminderModal(true);setShowEmoji(false);setShowColor(false);setShowReminder(false);}} style={{position:"relative"}}>
               🔔
               {note.reminder&&<span style={{position:"absolute",top:4,right:4,width:6,height:6,borderRadius:"50%",background:"#f7c948"}} />}
             </button>
-            <button className={`view-tab${typewriterMode?" active":""}`} onClick={()=>setTypewriterMode(v=>!v)} title="Modo máquina de escribir">⌨️</button>
+            <button className={`mi-press view-tab${typewriterMode?" active":""}`} onClick={()=>setTypewriterMode(v=>!v)} {...tip("Modo máquina de escribir")}>⌨️</button>
           </div>
 
           {/* Más: agrupa Info / Ícono / Archivar / Eliminar */}
-          <button className={`nb-chip${showMoreHeader?" open":""}`} onClick={()=>setShowMoreHeader(v=>!v)}>
+          <button className={`mi-press nb-chip${showMoreHeader?" open":""}`} onClick={()=>setShowMoreHeader(v=>!v)}>
             <span className="e">🧰</span><span>Más</span>
           </button>
 
           {/* Guardar */}
-          <button title="Guardar nota" className="nb-save" style={{marginLeft:"auto"}} onClick={()=>onSave(note)}>
+          <button {...tip("Guardar nota")} className="nb-save mi-press" style={{marginLeft:"auto"}} onClick={()=>onSave(note)}>
             💾
           </button>
         </div>
 
         {showMoreHeader&&(
           <div style={{display:"flex",gap:6,flexWrap:"wrap",padding:"2px 10px 10px"}}>
-            <button className="nb-fmt" style={{"--fc14":`${ACCENT}1c`}} title={`Panel de nota · Fuente: ${bodyFontSize}px`} onClick={()=>{setSidebarOpen(true);setShowMoreHeader(false);}}>
+            <button className="nb-fmt mi-press" style={{"--fc14":`${ACCENT}1c`}} {...tip(`Panel de nota · Fuente: ${bodyFontSize}px`)} onClick={()=>{setSidebarOpen(true);setShowMoreHeader(false);}}>
               <span className="e">📊</span><span className="t" style={{color:ACCENT}}>{bodyFontSize}px</span>
             </button>
-            <button className="nb-fmt" style={{"--fc14":"#f7c94822"}} title="Cambiar ícono" onClick={()=>{setShowEmoji(e=>!e);setShowColor(false);setShowReminder(false);setShowMoreHeader(false);}}>
+            <button className="nb-fmt mi-press" style={{"--fc14":"#f7c94822"}} {...tip("Cambiar ícono")} onClick={()=>{setShowEmoji(e=>!e);setShowColor(false);setShowReminder(false);setShowMoreHeader(false);}}>
               <span className="e">{note.icon}</span><span className="t" style={{color:"#f7c948"}}>Ícono</span>
             </button>
-            <button className="nb-fmt" style={{"--fc14":"#7c3aed22"}} title={note.archived?"Restaurar nota":"Archivar nota"} onClick={()=>{onArchive(note.id);showToast(note.archived?"📤 Nota restaurada":"📦 Nota archivada");onBack();}}>
+            <button className="nb-fmt mi-press" style={{"--fc14":"#7c3aed22"}} {...tip(note.archived?"Restaurar nota":"Archivar nota")} onClick={()=>{onArchive(note.id);showToast(note.archived?"📤 Nota restaurada":"📦 Nota archivada");onBack();}}>
               <span className="e">{note.archived?"📤":"📦"}</span><span className="t" style={{color:"#9d6bfa"}}>{note.archived?"Restaurar":"Archivar"}</span>
             </button>
-            <button className="nb-fmt" style={{"--fc14":"#f9767622"}} title="Eliminar nota" onClick={()=>onDelete(note.id)}>
+            <button className="nb-fmt mi-press" style={{"--fc14":"#f9767622"}} {...tip("Eliminar nota")} onClick={()=>onDelete(note.id)}>
               <span className="e">🗑️</span><span className="t" style={{color:"#f97676"}}>Eliminar</span>
             </button>
           </div>
@@ -4362,19 +4385,19 @@ function EditorScreen({ note, setNote, onSave, onDelete, onArchive, onBack, show
       {showEmoji&&(
         <div style={{...G.glass,padding:14,margin:"0 12px 8px",borderRadius:14}} className="anim-modal">
           <div style={{fontSize:12,color:ACCENT,marginBottom:8,fontWeight:700}}>Ícono de nota</div>
-          <div style={{display:"flex",flexWrap:"wrap",gap:6}}>{EMOJI_ICONS.map(e=><button key={e} style={{background:"none",border:"none",cursor:"pointer",fontSize:22,padding:4,borderRadius:8}} onClick={()=>{upd("icon",e);setShowEmoji(false);}}>{e}</button>)}</div>
+          <div style={{display:"flex",flexWrap:"wrap",gap:6}}>{EMOJI_ICONS.map(e=><button className="mi-press" key={e} style={{background:"none",border:"none",cursor:"pointer",fontSize:22,padding:4,borderRadius:8}} onClick={()=>{upd("icon",e);setShowEmoji(false);}}>{e}</button>)}</div>
         </div>
       )}
       {showColor&&(
         <div style={{...G.glass,padding:14,margin:"0 12px 8px",borderRadius:8+14 /* concéntrica: muestra radio 8 + relleno 14 */}} className="anim-modal">
           <div style={{fontSize:12,color:ACCENT,marginBottom:8,fontWeight:700}}>Color de fondo</div>
-          <div style={{display:"flex",flexWrap:"wrap",gap:8}}>{NOTE_COLORS.map(c=><button key={c} style={{width:32,height:32,borderRadius:8,background:c,cursor:"pointer",border:note.color===c?`2px solid ${ACCENT}`:"2px solid transparent"}} onClick={()=>{upd("color",c);setShowColor(false);}} />)}</div>
+          <div style={{display:"flex",flexWrap:"wrap",gap:8}}>{NOTE_COLORS.map(c=><button className="mi-press" key={c} style={{width:32,height:32,borderRadius:8,background:c,cursor:"pointer",border:note.color===c?`2px solid ${ACCENT}`:"2px solid transparent"}} onClick={()=>{upd("color",c);setShowColor(false);}} />)}</div>
         </div>
       )}
       {showReminder&&(
         <div style={{...G.glass,padding:14,margin:"0 12px 8px",borderRadius:10+14 /* concéntrica: botón radio 10 + relleno 14 */}} className="anim-modal">
           <div style={{fontSize:12,color:ACCENT,marginBottom:8,fontWeight:700}}>🔔 Recordatorio</div>
-          <button onClick={()=>{setShowReminderModal(true);}} style={{width:"100%",background:`${ACCENT}15`,border:`1.5px solid ${ACCENT}40`,color:ACCENT,padding:"10px 14px",borderRadius:10,fontSize:13,fontWeight:700,cursor:"pointer",fontFamily:"inherit",textAlign:"left"}}>
+          <button className="mi-press" onClick={()=>{setShowReminderModal(true);}} style={{width:"100%",background:`${ACCENT}15`,border:`1.5px solid ${ACCENT}40`,color:ACCENT,padding:"10px 14px",borderRadius:10,fontSize:13,fontWeight:700,cursor:"pointer",fontFamily:"inherit",textAlign:"left"}}>
             {note.reminder
               ? `🔔 ${new Date(note.reminder).toLocaleString("es",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}${note.recurrence?` · ${RECURRENCE_OPTS.find(r=>r.id===note.recurrence.type)?.label||""}`:""}`
               : "📅 Configurar recordatorio..."}
@@ -4386,7 +4409,7 @@ function EditorScreen({ note, setNote, onSave, onDelete, onArchive, onBack, show
                   {note.recurrence.type!=="once"&&`⏱ ${note.recurrence.times?.join(", ")}`}
                 </div>
               )}
-              <button style={{background:"none",border:"none",cursor:"pointer",color:"#f97676",fontSize:12,fontFamily:"inherit"}} onClick={()=>{upd("reminder",null);upd("recurrence",null);setShowReminder(false);showToast("🔔 Recordatorio eliminado");}}>Quitar</button>
+              <button className="mi-press" style={{background:"none",border:"none",cursor:"pointer",color:"#f97676",fontSize:12,fontFamily:"inherit"}} onClick={()=>{upd("reminder",null);upd("recurrence",null);setShowReminder(false);showToast("🔔 Recordatorio eliminado");}}>Quitar</button>
             </div>
           )}
         </div>
@@ -4401,14 +4424,14 @@ function EditorScreen({ note, setNote, onSave, onDelete, onArchive, onBack, show
       {/* ── TOOLBAR REDISEÑADA: Vista / Formato / Multimedia en una sola línea, sin contornos */}
       <div style={{padding:"6px 12px 10px",borderBottom:`1px solid ${ACCENT}10`}}>
         <div style={{display:"flex",gap:2,flexWrap:"wrap"}}>
-          <button className={`nb-tab${toolGroup==="vista"?" open":""}`} style={{"--tc":"#7eb8f722","--tsolid":"#7eb8f7"}} onClick={()=>setToolGroup("vista")}>
+          <button className={`mi-press nb-tab${toolGroup==="vista"?" open":""}`} style={{"--tc":"#7eb8f722","--tsolid":"#7eb8f7"}} onClick={()=>setToolGroup("vista")}>
             <span className="e">👁️</span><span>Vista</span>
           </button>
           {(section==="write"||section==="blocks")&&<>
-            <button className={`nb-tab${toolGroup==="formato"?" open":""}`} style={{"--tc":"#f7c94822","--tsolid":"#f7c948"}} onClick={()=>setToolGroup("formato")}>
+            <button className={`mi-press nb-tab${toolGroup==="formato"?" open":""}`} style={{"--tc":"#f7c94822","--tsolid":"#f7c948"}} onClick={()=>setToolGroup("formato")}>
               <span className="e">🎨</span><span>Formato</span>
             </button>
-            <button className={`nb-tab${toolGroup==="multimedia"?" open":""}`} style={{"--tc":"#4ade8022","--tsolid":"#4ade80"}} onClick={()=>setToolGroup("multimedia")}>
+            <button className={`mi-press nb-tab${toolGroup==="multimedia"?" open":""}`} style={{"--tc":"#4ade8022","--tsolid":"#4ade80"}} onClick={()=>setToolGroup("multimedia")}>
               <span className="e">🎬</span><span>Multimedia</span>
             </button>
           </>}
@@ -4418,7 +4441,7 @@ function EditorScreen({ note, setNote, onSave, onDelete, onArchive, onBack, show
         {(toolGroup==="vista"||section==="checklist")&&(
           <div style={{display:"flex",gap:4,flexWrap:"wrap",paddingTop:8}}>
             {[{id:"write",label:"Texto",icon:"🔤",col:"#7eb8f7"},{id:"blocks",label:"Bloques",icon:"🧱",col:"#a78bfa"},{id:"checklist",label:"Lista",icon:"📋",col:"#6feab1"}].map(s=>(
-              <button key={s.id} className={`nb-fmt${section===s.id?" active":""}`} style={{"--fc14":`${s.col}22`}} title={s.label} onClick={()=>setSection(s.id)}>
+              <button key={s.id} className={`mi-press nb-fmt${section===s.id?" active":""}`} style={{"--fc14":`${s.col}22`}} {...tip(s.label)} onClick={()=>setSection(s.id)}>
                 <span className="e">{s.icon}</span>
                 <span className="t" style={{color:s.col}}>{s.label}</span>
               </button>
@@ -4430,7 +4453,7 @@ function EditorScreen({ note, setNote, onSave, onDelete, onArchive, onBack, show
         {toolGroup==="formato"&&(section==="write"||section==="blocks")&&(
           <div style={{display:"flex",gap:4,flexWrap:"wrap",paddingTop:8}}>
             {FORMATS.slice(0,5).map((f,i)=>(
-              <button key={i} className="nb-fmt" style={{"--fc14":`${f.color}22`}} onClick={f.action} title={f.label}>
+              <button key={i} className="nb-fmt mi-press" style={{"--fc14":`${f.color}22`}} onClick={f.action} {...tip(f.label)}>
                 <span className="e">{f.icon}</span>
                 <span className="t" style={{color:f.color}}>{f.label}</span>
               </button>
@@ -4442,18 +4465,18 @@ function EditorScreen({ note, setNote, onSave, onDelete, onArchive, onBack, show
         {toolGroup==="multimedia"&&(section==="write"||section==="blocks")&&(
           <div style={{display:"flex",gap:4,flexWrap:"wrap",paddingTop:8}}>
             {FORMATS.slice(5).map((f,i)=>(
-              <button key={i} className="nb-fmt" style={{"--fc14":`${f.color}22`}} onClick={f.action} title={f.label}>
+              <button key={i} className="nb-fmt mi-press" style={{"--fc14":`${f.color}22`}} onClick={f.action} {...tip(f.label)}>
                 <span className="e">{f.icon}</span>
                 <span className="t" style={{color:f.color}}>{f.label}</span>
               </button>
             ))}
-            <button className="nb-fmt" style={{"--fc14":"#6feab122"}} onClick={()=>setShowDrawing(true)} title="Lienzo de dibujo">
+            <button className="nb-fmt mi-press" style={{"--fc14":"#6feab122"}} onClick={()=>setShowDrawing(true)} {...tip("Lienzo de dibujo")}>
               <span className="e">🖌️</span><span className="t" style={{color:"#6feab1"}}>Dibujo</span>
             </button>
-            <button className="nb-fmt" style={{"--fc14":"#f9767622"}} onClick={()=>setShowAudioRec(true)} title="Grabar audio">
+            <button className="nb-fmt mi-press" style={{"--fc14":"#f9767622"}} onClick={()=>setShowAudioRec(true)} {...tip("Grabar audio")}>
               <span className="e">🎙️</span><span className="t" style={{color:"#f97676"}}>Audio</span>
             </button>
-            <button className="nb-fmt" style={{"--fc14":"#00f0ff22"}} onClick={()=>insert("[[","]]")} title="Enlazar otra nota">
+            <button className="nb-fmt mi-press" style={{"--fc14":"#00f0ff22"}} onClick={()=>insert("[[","]]")} {...tip("Enlazar otra nota")}>
               <span className="e">🔗</span><span className="t" style={{color:ACCENT}}>Enlace</span>
             </button>
           </div>
@@ -4487,7 +4510,7 @@ function EditorScreen({ note, setNote, onSave, onDelete, onArchive, onBack, show
         {showTagInput?(
           <div style={{position:"relative"}}>
             <input style={{background:"#00003a",border:`1px solid ${ACCENT}40`,color:TEXT.primary,padding:"3px 10px",borderRadius:10,fontSize:12,fontFamily:"inherit",width:100,outline:"none"}} value={newTag} onChange={e=>setNewTag(e.target.value)} onKeyDown={e=>e.key==="Enter"&&addTag()} autoFocus placeholder="etiqueta" />
-            <button style={{background:`${ACCENT}20`,border:`1px solid ${ACCENT}50`,cursor:"pointer",color:ACCENT,padding:"3px 10px",borderRadius:10,fontFamily:"inherit",fontSize:12,marginLeft:4}} onClick={()=>addTag()}>+</button>
+            <button className="mi-press" style={{background:`${ACCENT}20`,border:`1px solid ${ACCENT}50`,cursor:"pointer",color:ACCENT,padding:"3px 10px",borderRadius:10,fontFamily:"inherit",fontSize:12,marginLeft:4}} onClick={()=>addTag()}>+</button>
             {tagSuggestions.length>0&&(
               <div style={{position:"absolute",top:"calc(100% + 4px)",left:0,background:"#0a1220",border:`1px solid ${ACCENT}30`,borderRadius:10,padding:4,zIndex:50,minWidth:140,boxShadow:"0 8px 20px #000a"}}>
                 <div style={{fontSize:9,color:TEXT.faint,padding:"2px 6px 4px",letterSpacing:.5}}>YA EXISTEN</div>
@@ -4498,7 +4521,7 @@ function EditorScreen({ note, setNote, onSave, onDelete, onArchive, onBack, show
             )}
           </div>
         ):(
-          <button style={{background:"none",border:`1px dashed ${ACCENT}25`,cursor:"pointer",color:TEXT.muted,padding:"3px 10px",borderRadius:10,fontSize:12,fontFamily:"inherit"}} onClick={()=>setShowTagInput(true)}>+ etiqueta</button>
+          <button className="mi-press" style={{background:"none",border:`1px dashed ${ACCENT}25`,cursor:"pointer",color:TEXT.muted,padding:"3px 10px",borderRadius:10,fontSize:12,fontFamily:"inherit"}} onClick={()=>setShowTagInput(true)}>+ etiqueta</button>
         )}
       </div>
 
@@ -4522,7 +4545,7 @@ function EditorScreen({ note, setNote, onSave, onDelete, onArchive, onBack, show
           {predict.suggestions.length>0&&(
             <div style={{position:"absolute",bottom:8,right:8,display:"flex",alignItems:"center",gap:5}}>
               {predict.suggestions.map((s,i)=>(
-                <button key={i} onClick={()=>acceptPredict(s)} style={{display:"flex",alignItems:"center",gap:5,background:"#0a1220",border:`1px solid ${ACCENT}40`,borderRadius:20,padding:i===0&&!("ontouchstart" in window)?"5px 5px 5px 10px":"5px 10px" /* concéntrica: la insignia Tab queda a la misma distancia arriba y al costado */,cursor:"pointer",fontSize:12,boxShadow:"0 6px 16px #000a",fontFamily:"inherit"}}>
+                <button className="mi-press" key={i} onClick={()=>acceptPredict(s)} style={{display:"flex",alignItems:"center",gap:5,background:"#0a1220",border:`1px solid ${ACCENT}40`,borderRadius:20,padding:i===0&&!("ontouchstart" in window)?"5px 5px 5px 10px":"5px 10px" /* concéntrica: la insignia Tab queda a la misma distancia arriba y al costado */,cursor:"pointer",fontSize:12,boxShadow:"0 6px 16px #000a",fontFamily:"inherit"}}>
                   <span style={{color:TEXT.faint}}>…{s}</span>
                   {i===0&&!("ontouchstart" in window)&&<span style={{background:`${ACCENT}20`,color:ACCENT,borderRadius:999,padding:"1px 6px",fontSize:10,fontWeight:700}}>Tab ⇥</span>}
                 </button>
@@ -4552,7 +4575,7 @@ function EditorScreen({ note, setNote, onSave, onDelete, onArchive, onBack, show
               <div style={{fontSize:11,color:TEXT.muted,fontWeight:700,letterSpacing:.5,marginBottom:6}}>🔗 NOTAS QUE ENLAZAN AQUÍ ({backlinks.length})</div>
               <div style={{display:"flex",flexWrap:"wrap",gap:6}}>
                 {backlinks.map(n=>(
-                  <button key={n.id} onClick={()=>onOpenNote&&onOpenNote(n)} style={{display:"flex",alignItems:"center",gap:6,background:`${ACCENT}10`,border:`1px solid ${ACCENT}30`,borderRadius:8,padding:"5px 10px",cursor:"pointer",fontFamily:"inherit"}}>
+                  <button className="mi-press" key={n.id} onClick={()=>onOpenNote&&onOpenNote(n)} style={{display:"flex",alignItems:"center",gap:6,background:`${ACCENT}10`,border:`1px solid ${ACCENT}30`,borderRadius:8,padding:"5px 10px",cursor:"pointer",fontFamily:"inherit"}}>
                     <span style={{fontSize:14}}>{n.icon||"📝"}</span>
                     <span style={{fontSize:12,color:ACCENT}}>{n.title||"Sin título"}</span>
                   </button>
@@ -4587,10 +4610,10 @@ function EditorScreen({ note, setNote, onSave, onDelete, onArchive, onBack, show
                   {blk||<span style={{color:TEXT.faint,fontStyle:"italic"}}>(bloque vacío)</span>}
                 </div>
                 <div style={{display:"flex",gap:5,marginTop:3}}>
-                  <button style={{background:"none",border:`1px solid ${ACCENT}15`,cursor:"pointer",color:TEXT.muted,padding:"2px 8px",borderRadius:6,fontSize:12,fontFamily:"inherit"}} onClick={()=>{
+                  <button className="mi-press" style={{background:"none",border:`1px solid ${ACCENT}15`,cursor:"pointer",color:TEXT.muted,padding:"2px 8px",borderRadius:6,fontSize:12,fontFamily:"inherit"}} onClick={()=>{
                     const arr=[...blocks];arr.splice(i,0,"");saveBlocks(arr);showToast("➕ Bloque insertado");
                   }}>+ arriba</button>
-                  <button style={{background:"none",border:`1px solid ${ACCENT}15`,cursor:"pointer",color:TEXT.muted,padding:"2px 8px",borderRadius:6,fontSize:12,fontFamily:"inherit"}} onClick={()=>{
+                  <button className="mi-press" style={{background:"none",border:`1px solid ${ACCENT}15`,cursor:"pointer",color:TEXT.muted,padding:"2px 8px",borderRadius:6,fontSize:12,fontFamily:"inherit"}} onClick={()=>{
                     if(blocks.length<=1){showToast("⚠️ Solo queda un bloque");return;}
                     const arr=[...blocks];arr.splice(i,1);saveBlocks(arr);showToast("🗑 Bloque eliminado");
                   }}>🗑</button>
@@ -4598,7 +4621,7 @@ function EditorScreen({ note, setNote, onSave, onDelete, onArchive, onBack, show
               </div>
             </div>
           ))}
-          <button style={{width:"100%",background:`${ACCENT}10`,border:`1px dashed ${ACCENT}30`,cursor:"pointer",color:ACCENT,padding:"10px",borderRadius:10,marginTop:10,fontSize:13,fontFamily:"inherit"}} onClick={()=>{upd("content",note.content+(note.content.endsWith("\n\n")?"":"\n\n")+"");showToast("➕ Bloque creado");}}>
+          <button className="mi-press" style={{width:"100%",background:`${ACCENT}10`,border:`1px dashed ${ACCENT}30`,cursor:"pointer",color:ACCENT,padding:"10px",borderRadius:10,marginTop:10,fontSize:13,fontFamily:"inherit"}} onClick={()=>{upd("content",note.content+(note.content.endsWith("\n\n")?"":"\n\n")+"");showToast("➕ Bloque creado");}}>
             + Añadir bloque
           </button>
         </div>
@@ -4623,7 +4646,7 @@ function EditorScreen({ note, setNote, onSave, onDelete, onArchive, onBack, show
             </div>
           )}
           {!( (note.content||"").trim().length>0 )&&(
-            <button style={{margin:"6px 14px 0",background:"none",border:`1px dashed ${ACCENT}20`,borderRadius:8,color:TEXT.faint,fontSize:12,padding:"5px",cursor:"pointer",fontFamily:"inherit",textAlign:"left"}} onClick={()=>upd("content"," ")}>+ Agregar texto a esta nota</button>
+            <button className="mi-press" style={{margin:"6px 14px 0",background:"none",border:`1px dashed ${ACCENT}20`,borderRadius:8,color:TEXT.faint,fontSize:12,padding:"5px",cursor:"pointer",fontFamily:"inherit",textAlign:"left"}} onClick={()=>upd("content"," ")}>+ Agregar texto a esta nota</button>
           )}
           <div style={{padding:"0 14px",flex:1,overflowY:"auto",paddingTop:8}}>
             {note.checklist.length>0&&(
@@ -4661,7 +4684,7 @@ function EditorScreen({ note, setNote, onSave, onDelete, onArchive, onBack, show
               {acSuggestions.length>0&&(
                 <div style={{position:"absolute",bottom:"100%",left:0,right:0,background:"#0c1824",border:`1px solid ${ACCENT}30`,borderRadius:10,marginBottom:4,overflow:"hidden",zIndex:50}}>
                   {acSuggestions.map((s,i)=>(
-                    <button key={i} onClick={()=>{setCheckInput(s.text);setAcSuggestions([]);}} style={{display:"flex",alignItems:"center",gap:8,width:"100%",padding:"9px 14px",background:"none",border:"none",borderBottom:`1px solid ${ACCENT}10`,cursor:"pointer",fontFamily:"inherit",textAlign:"left"}}>
+                    <button className="mi-press" key={i} onClick={()=>{setCheckInput(s.text);setAcSuggestions([]);}} style={{display:"flex",alignItems:"center",gap:8,width:"100%",padding:"9px 14px",background:"none",border:"none",borderBottom:`1px solid ${ACCENT}10`,cursor:"pointer",fontFamily:"inherit",textAlign:"left"}}>
                       <span style={{fontSize:14}}>{s.isDone?"♻️":"✏️"}</span>
                       <span style={{fontSize:13,color:s.isDone?"#6feab1":TEXT.primary,flex:1}}>{s.text}</span>
                       {s.isDone&&<span style={{fontSize:10,color:"#6feab1",background:"#6feab120",borderRadius:6,padding:"2px 6px"}}>Reactivar</span>}
@@ -4681,7 +4704,7 @@ function EditorScreen({ note, setNote, onSave, onDelete, onArchive, onBack, show
                     if(e.key==="Escape") setAcSuggestions([]);
                   }}
                 />
-                <button style={{background:`${ACCENT}28`,border:`1px solid ${ACCENT}60`,cursor:"pointer",color:BASE,padding:"10px 18px",borderRadius:10,fontWeight:700,fontSize:18,fontFamily:"inherit"}} onClick={addCheck}>+</button>
+                <button className="mi-press" style={{background:`${ACCENT}28`,border:`1px solid ${ACCENT}60`,cursor:"pointer",color:BASE,padding:"10px 18px",borderRadius:10,fontWeight:700,fontSize:18,fontFamily:"inherit"}} onClick={addCheck}>+</button>
               </div>
             </div>
           </div>
@@ -4748,7 +4771,7 @@ function EditorScreen({ note, setNote, onSave, onDelete, onArchive, onBack, show
               w.document.write(`<body style="margin:0;background:#05050f"><img src="${d.dataURL}" style="max-width:100%;max-height:100vh;display:block;margin:auto"/></body>`);
             }}>
               <img src={d.dataURL} style={{width:72,height:48,objectFit:"cover",borderRadius:8,border:`1px solid ${ACCENT}40`}} title="Ver dibujo" />
-              <button style={{position:"absolute",top:-6,right:-6,width:18,height:18,borderRadius:"50%",background:"#f97676",border:"none",cursor:"pointer",color:"#fff",fontSize:10,lineHeight:"18px",textAlign:"center",padding:0}} onClick={e=>{e.stopPropagation();upd("drawings",(note.drawings||[]).filter(x=>x.id!==d.id));showToast("🗑 Dibujo eliminado");}}>✕</button>
+              <button className="mi-press" style={{position:"absolute",top:-6,right:-6,width:18,height:18,borderRadius:"50%",background:"#f97676",border:"none",cursor:"pointer",color:"#fff",fontSize:10,lineHeight:"18px",textAlign:"center",padding:0}} onClick={e=>{e.stopPropagation();upd("drawings",(note.drawings||[]).filter(x=>x.id!==d.id));showToast("🗑 Dibujo eliminado");}}>✕</button>
             </div>
           ))}
           {(note.audioClips||[]).map(clip=>(
@@ -4759,7 +4782,7 @@ function EditorScreen({ note, setNote, onSave, onDelete, onArchive, onBack, show
                   {new Date(clip.createdAt).toLocaleTimeString("es",{hour:"2-digit",minute:"2-digit"})}
                   {clip.duration ? " · "+Math.floor(clip.duration/1000)+"s" : ""}
                 </span>
-                <button style={{background:"none",border:"none",cursor:"pointer",color:TEXT.faint,fontSize:12,padding:"0 2px",lineHeight:1}} onClick={()=>{upd("audioClips",(note.audioClips||[]).filter(x=>x.createdAt!==clip.createdAt));showToast("🗑 Audio eliminado");}}>✕</button>
+                <button className="mi-press" style={{background:"none",border:"none",cursor:"pointer",color:TEXT.faint,fontSize:12,padding:"0 2px",lineHeight:1}} onClick={()=>{upd("audioClips",(note.audioClips||[]).filter(x=>x.createdAt!==clip.createdAt));showToast("🗑 Audio eliminado");}}>✕</button>
               </div>
               {clip.b64&&<audio src={clip.b64} controls style={{width:"100%",height:28,borderRadius:6}} />}
               {clip.transcript&&(
@@ -4777,14 +4800,14 @@ function EditorScreen({ note, setNote, onSave, onDelete, onArchive, onBack, show
       <div style={{display:"flex",alignItems:"center",flexWrap:"wrap",gap:4,padding:"12px 14px 6px"}}>
         <span style={{color:ACCENT,fontSize:12,marginRight:4,fontWeight:600}}>TABLERO:</span>
         {KANBAN_COLS.map(col=>(
-          <button key={col} style={{background:note.kanbanCol===col?`${ACCENT}20`:"none",border:`1px solid ${note.kanbanCol===col?ACCENT:"#1a2a5a"}`,cursor:"pointer",color:note.kanbanCol===col?ACCENT:TEXT.muted,padding:"4px 10px",borderRadius:12,fontSize:12,fontFamily:"inherit",transition:"all .15s"}} onClick={()=>upd("kanbanCol",col)}>{col}</button>
+          <button className="mi-press" key={col} style={{background:note.kanbanCol===col?`${ACCENT}20`:"none",border:`1px solid ${note.kanbanCol===col?ACCENT:"#1a2a5a"}`,cursor:"pointer",color:note.kanbanCol===col?ACCENT:TEXT.muted,padding:"4px 10px",borderRadius:12,fontSize:12,fontFamily:"inherit",transition:"all .15s"}} onClick={()=>upd("kanbanCol",col)}>{col}</button>
         ))}
       </div>
       <div style={{padding:"6px 14px 24px",display:"flex",gap:8,alignItems:"center",flexWrap:"wrap"}}>
-        <button style={{background:"none",border:`1px solid ${ACCENT}20`,cursor:"pointer",color:TEXT.muted,padding:"6px 14px",borderRadius:20,fontSize:12,fontFamily:"inherit"}} onClick={()=>upd("locked",!note.locked)}>
+        <button className="mi-press" style={{background:"none",border:`1px solid ${ACCENT}20`,cursor:"pointer",color:TEXT.muted,padding:"6px 14px",borderRadius:20,fontSize:12,fontFamily:"inherit"}} onClick={()=>upd("locked",!note.locked)}>
           {note.locked?"🔒 Privada":"🔓 Hacer privada"}
         </button>
-        <button style={{background:"none",border:`1px solid ${ACCENT}20`,cursor:"pointer",color:TEXT.muted,padding:"6px 14px",borderRadius:20,fontSize:12,fontFamily:"inherit"}} onClick={()=>{upd("pinned",!note.pinned);showToast(note.pinned?"📌 Desanclada":"⭐ Fijada");}}>
+        <button className="mi-press" style={{background:"none",border:`1px solid ${ACCENT}20`,cursor:"pointer",color:TEXT.muted,padding:"6px 14px",borderRadius:20,fontSize:12,fontFamily:"inherit"}} onClick={()=>{upd("pinned",!note.pinned);showToast(note.pinned?"📌 Desanclada":"⭐ Fijada");}}>
           {note.pinned?"⭐ Desfijar":"📌 Fijar"}
         </button>
       </div>
@@ -4896,8 +4919,8 @@ function DrawingCanvas({ onSave, onClose }) {
       <div style={{display:"flex",alignItems:"center",gap:8,padding:"10px 14px",borderBottom:`1px solid ${ACCENT}20`,...G.glass}}>
         <span style={{fontSize:18}}>✏️</span>
         <span style={{fontSize:14,fontWeight:700,color:ACCENT,flex:1}}>Lienzo de dibujo</span>
-        <button style={{background:"none",border:`1px solid ${ACCENT}30`,color:TEXT.muted,padding:"4px 10px",borderRadius:8,cursor:"pointer",fontSize:12,fontFamily:"inherit"}} onClick={onClose}>✕ Cancelar</button>
-        <button style={{background:`${ACCENT}25`,border:`1px solid ${ACCENT}60`,color:ACCENT,padding:"5px 14px",borderRadius:8,cursor:"pointer",fontSize:12,fontFamily:"inherit",fontWeight:700}} onClick={handleSave}>💾 Guardar</button>
+        <button className="mi-press" style={{background:"none",border:`1px solid ${ACCENT}30`,color:TEXT.muted,padding:"4px 10px",borderRadius:8,cursor:"pointer",fontSize:12,fontFamily:"inherit"}} onClick={onClose}>✕ Cancelar</button>
+        <button className="mi-press" style={{background:`${ACCENT}25`,border:`1px solid ${ACCENT}60`,color:ACCENT,padding:"5px 14px",borderRadius:8,cursor:"pointer",fontSize:12,fontFamily:"inherit",fontWeight:700}} onClick={handleSave}>💾 Guardar</button>
       </div>
 
       {/* Toolbar */}
@@ -4905,7 +4928,7 @@ function DrawingCanvas({ onSave, onClose }) {
         {/* Tool toggle */}
         <div style={{display:"flex",gap:4}}>
           {[{id:"pen",icon:"✏️",label:"Pincel"},{id:"eraser",icon:"⬜",label:"Borrador"}].map(t=>(
-            <button key={t.id} style={{background:tool===t.id?`${ACCENT}25`:"none",border:`1px solid ${tool===t.id?ACCENT+"60":"#1a2a5a"}`,color:tool===t.id?ACCENT:TEXT.muted,padding:"5px 10px",borderRadius:8,cursor:"pointer",fontSize:12,fontFamily:"inherit",display:"flex",alignItems:"center",gap:4}} onClick={()=>setTool(t.id)}>
+            <button className="mi-press" key={t.id} style={{background:tool===t.id?`${ACCENT}25`:"none",border:`1px solid ${tool===t.id?ACCENT+"60":"#1a2a5a"}`,color:tool===t.id?ACCENT:TEXT.muted,padding:"5px 10px",borderRadius:8,cursor:"pointer",fontSize:12,fontFamily:"inherit",display:"flex",alignItems:"center",gap:4}} onClick={()=>setTool(t.id)}>
               <span>{t.icon}</span><span>{t.label}</span>
             </button>
           ))}
@@ -4913,7 +4936,7 @@ function DrawingCanvas({ onSave, onClose }) {
         {/* Colors */}
         <div style={{display:"flex",gap:4,flexWrap:"wrap"}}>
           {COLORS.map(c=>(
-            <button key={c} style={{width:22,height:22,borderRadius:"50%",background:c,border:color===c?"2px solid #fff":"2px solid transparent",cursor:"pointer",flexShrink:0}} onClick={()=>{setColor(c);setTool("pen");}} />
+            <button className="mi-press" key={c} style={{width:22,height:22,borderRadius:"50%",background:c,border:color===c?"2px solid #fff":"2px solid transparent",cursor:"pointer",flexShrink:0}} onClick={()=>{setColor(c);setTool("pen");}} />
           ))}
         </div>
         {/* Size */}
@@ -4923,8 +4946,8 @@ function DrawingCanvas({ onSave, onClose }) {
           <span style={{fontSize:12,color:TEXT.muted,width:18,textAlign:"right"}}>{lineWidth}</span>
         </div>
         {/* Undo / Clear */}
-        <button style={{background:"#f7c94818",border:"1px solid #f7c94830",color:"#f7c948",padding:"5px 10px",borderRadius:8,cursor:"pointer",fontSize:12,fontFamily:"inherit"}} onClick={undo} disabled={!history.length}>↩ Deshacer</button>
-        <button style={{background:"#f9767618",border:"1px solid #f9767630",color:"#f97676",padding:"5px 10px",borderRadius:8,cursor:"pointer",fontSize:12,fontFamily:"inherit"}} onClick={clear}>🗑 Limpiar</button>
+        <button className="mi-press" style={{background:"#f7c94818",border:"1px solid #f7c94830",color:"#f7c948",padding:"5px 10px",borderRadius:8,cursor:"pointer",fontSize:12,fontFamily:"inherit"}} onClick={undo} disabled={!history.length}>↩ Deshacer</button>
+        <button className="mi-press" style={{background:"#f9767618",border:"1px solid #f9767630",color:"#f97676",padding:"5px 10px",borderRadius:8,cursor:"pointer",fontSize:12,fontFamily:"inherit"}} onClick={clear}>🗑 Limpiar</button>
       </div>
 
       {/* Canvas area */}
@@ -5221,7 +5244,7 @@ function AudioRecorderModal({ onSave, onClose }) {
         <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:20}}>
           <span style={{fontSize:20}}>🎙</span>
           <span style={{fontSize:15,fontWeight:700,color:ACCENT,flex:1,letterSpacing:.3}}>Grabadora de voz</span>
-          <button style={{background:"none",border:"none",color:TEXT.muted,cursor:"pointer",fontSize:18,lineHeight:1,padding:4}} onClick={onClose}>✕</button>
+          <button className="mi-press" style={{background:"none",border:"none",color:TEXT.muted,cursor:"pointer",fontSize:18,lineHeight:1,padding:4}} onClick={onClose}>✕</button>
         </div>
 
         {/* ── Waveform bars (during recording) */}
@@ -5250,7 +5273,7 @@ function AudioRecorderModal({ onSave, onClose }) {
               fontSize:36, transition:"all .3s",
               boxShadow: phase==="recording" ? "0 0 24px #f9767640" : `0 0 18px ${ACCENT}35`
             }}
-            className={phase==="recording"?"anim-pulse":""}
+            className={`mi-press ${phase==="recording"?"anim-pulse":""}`}
             onClick={phase==="idle"?startRec : phase==="recording"?stopRec : undefined}
           >
             {phase==="idle"?"🎙" : phase==="recording"?"⏹" : phase==="converting"?"⏳":"✅"}
@@ -5343,14 +5366,14 @@ function AudioRecorderModal({ onSave, onClose }) {
 
         {/* ── Actions */}
         <div style={{display:"flex",gap:8}}>
-          <button
+          <button className="mi-press"
             style={{flex:1,background:"#f9767612",border:"1px solid #f9767630",color:"#f97676",padding:"10px",borderRadius:10,cursor:"pointer",fontSize:13,fontFamily:"inherit",fontWeight:500}}
             onClick={onClose}
           >
             Cancelar
           </button>
           {phase==="done"&&(
-            <button
+            <button className="mi-press"
               style={{flex:2,background:audioB64?`${ACCENT}22`:"#1a2a5a",border:`1px solid ${audioB64?ACCENT+"55":"#1a2a5a"}`,color:audioB64?ACCENT:TEXT.faint,padding:"10px",borderRadius:10,cursor:audioB64?"pointer":"default",fontSize:13,fontFamily:"inherit",fontWeight:700,transition:"all .2s"}}
               onClick={audioB64?handleSave:undefined}
             >
@@ -5373,7 +5396,7 @@ function SearchScreen({ notes, searchQuery, setSearchQuery, onEdit, onBack }) {
   return (
     <div style={{minHeight:"100vh"}}>
       <div style={{display:"flex",alignItems:"center",gap:10,padding:"12px 14px",position:"sticky",top:0,...G.glass,borderBottom:`1px solid ${ACCENT}15`,zIndex:50}}>
-        <button style={{background:"#f9767618",border:"1px solid #f9767630",cursor:"pointer",padding:"6px 9px",borderRadius:10,fontSize:18,lineHeight:1}} onClick={onBack}>✕</button>
+        <button className="mi-press" style={{background:"#f9767618",border:"1px solid #f9767630",cursor:"pointer",padding:"6px 9px",borderRadius:10,fontSize:18,lineHeight:1}} onClick={onBack}>✕</button>
         <input autoFocus style={{flex:1,background:"#00003a",border:`1px solid ${ACCENT}30`,color:TEXT.primary,padding:"10px 14px",borderRadius:24,fontSize:TYPE.body.fontSize,fontFamily:"inherit",outline:"none"}} value={searchQuery} onChange={e=>setSearchQuery(e.target.value)} placeholder="🔍 Buscar en todas las notas..." />
       </div>
       {searchQuery.length<2&&<div style={{textAlign:"center",color:"#6A8CC0",fontSize:13,padding:40}}>Escribe al menos 2 caracteres</div>}
@@ -5429,7 +5452,7 @@ function SettingsScreen({ stats, allTags, onBack }) {
   return (
     <div style={{paddingBottom:40}}>
       <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",padding:"14px 16px",borderBottom:`1px solid ${ACCENT}15`,...G.glass,position:"sticky",top:0,zIndex:50}}>
-        <button style={{background:"#6feab122",border:"1px solid #6feab155",cursor:"pointer",padding:"7px 14px",borderRadius:10,fontSize:14,lineHeight:1,color:"#6feab1",fontWeight:700,display:"flex",alignItems:"center",gap:5}} onClick={onBack}>
+        <button className="mi-press" style={{background:"#6feab122",border:"1px solid #6feab155",cursor:"pointer",padding:"7px 14px",borderRadius:10,fontSize:14,lineHeight:1,color:"#6feab1",fontWeight:700,display:"flex",alignItems:"center",gap:5}} onClick={onBack}>
           ← Volver
         </button>
         <span style={{color:"#e0e8ff",fontSize:16,fontWeight:700}}>⚙️ Configuración</span>
@@ -5455,7 +5478,7 @@ function SettingsScreen({ stats, allTags, onBack }) {
             ) : (
               <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
                 <span style={{color:TEXT.secondary,fontSize:TYPE.title.fontSize,fontWeight:TYPE.body.fontWeight}}>Añadir a pantalla de inicio</span>
-                <button
+                <button className="mi-press"
                   style={{background:"#a78bfa22",border:"1px solid #a78bfa55",cursor:"pointer",padding:"7px 14px",borderRadius:10,color:"#a78bfa",fontFamily:"inherit",fontSize:13,fontWeight:700,transition:"all .18s"}}
                   onClick={handleInstall}
                 >Instalar 📲</button>
@@ -5475,7 +5498,7 @@ function SettingsScreen({ stats, allTags, onBack }) {
             <div style={{fontSize:12,fontWeight:700,color:"#a78bfa",textTransform:"uppercase",letterSpacing:1,marginBottom:10}}>🎙 IA / Transcripción</div>
             <div style={{fontSize:11,color:TEXT.faint,lineHeight:1.6,marginBottom:10}}>
               Transcripción con <strong>Groq Whisper</strong> — gratis, sin tarjeta, 7200 req/día:<br/>
-              <a href="https://console.groq.com/keys" target="_blank" style={{color:"#a78bfa",textDecoration:"none"}}>console.groq.com → API Keys</a>
+              <a href="https://console.groq.com/keys" target="_blank" rel="noopener noreferrer" style={{color:"#a78bfa",textDecoration:"none"}}>console.groq.com → API Keys</a>
             </div>
             <div style={{display:"flex",gap:6,alignItems:"center"}}>
               <input
@@ -5490,7 +5513,7 @@ function SettingsScreen({ stats, allTags, onBack }) {
                 }}
                 onKeyDown={e=>{ if(e.key==="Enter") saveApiKey(apiKey); }}
               />
-              <button
+              <button className="mi-press"
                 style={{background:apiKeySaved?"#6feab122":"#a78bfa22",border:`1px solid ${apiKeySaved?"#6feab1":"#a78bfa55"}`,color:apiKeySaved?"#6feab1":"#a78bfa",padding:"8px 12px",borderRadius:8,cursor:"pointer",fontSize:12,fontFamily:"inherit",fontWeight:700,whiteSpace:"nowrap",transition:"all .2s"}}
                 onClick={()=>saveApiKey(apiKey)}
               >
@@ -5554,9 +5577,9 @@ function GlobalTasksView({ notes, onEdit, onToggleChecklistItem, onToggleContent
           </div>
           {its.map((it,i)=>(
             <div key={i} style={{display:"flex",alignItems:"center",gap:10,padding:"9px 12px",borderBottom:i<its.length-1?"1px solid #ffffff06":"none"}}>
-              <button
+              <button className="mi-press"
                 onClick={()=> it.kind==="checklist" ? onToggleChecklistItem(it.noteId,it.itemId) : onToggleContentTask(it.noteId,it.lineIndex)}
-                title="Marcar como hecho"
+                {...tip("Marcar como hecho")}
                 style={{width:18,height:18,borderRadius:5,border:"1.5px solid #4ade8070",background:"none",cursor:"pointer",flexShrink:0}} />
               <span style={{fontSize:13,color:"#9BAED4",lineHeight:1.4}}>{it.text}</span>
             </div>
@@ -5652,12 +5675,12 @@ function HomeScreen({ notes, allNotes, stats, view, setView, activeTab, setActiv
       {view!=="dashboard"&&view!=="analytics"&&view!=="kanban"&&view!=="calendar"&&view!=="map"&&view!=="tasks"&&(
         <div style={{display:"flex",gap:4,padding:"8px 10px",overflowX:"auto",borderBottom:`1px solid ${ACCENT}08`,alignItems:"center"}}>
           {TABS.map(t=>(
-            <button key={t.id} style={{background:activeTab===t.id?(t.id==="deleted"?"#f9767618":`${ACCENT}18`):"none",border:`1px solid ${activeTab===t.id?(t.id==="deleted"?"#f9767640":ACCENT+"40"):"#1a2a5a30"}`,cursor:"pointer",color:activeTab===t.id?(t.id==="deleted"?"#f97676":ACCENT):"#8AACDC",padding:t.count>0?"5px 5px 5px 12px":"5px 12px" /* concéntrica: el contador queda a 5 arriba, abajo y a la derecha */,borderRadius:20,fontSize:12,whiteSpace:"nowrap",transition:"all .18s",fontFamily:"inherit",display:"flex",alignItems:"center",gap:4}} onClick={()=>setActiveTab(t.id)}>
-              {t.label}{t.count>0&&<span style={{background:"#f97676",color:"#fff",borderRadius:10,padding:"0 5px",fontSize:10,fontWeight:700,lineHeight:"16px"}}>{t.count}</span>}
+            <button className="mi-press" key={t.id} style={{background:activeTab===t.id?(t.id==="deleted"?"#f9767618":`${ACCENT}18`):"none",border:`1px solid ${activeTab===t.id?(t.id==="deleted"?"#f9767640":ACCENT+"40"):"#1a2a5a30"}`,cursor:"pointer",color:activeTab===t.id?(t.id==="deleted"?"#f97676":ACCENT):"#8AACDC",padding:t.count>0?"5px 5px 5px 12px":"5px 12px" /* concéntrica: el contador queda a 5 arriba, abajo y a la derecha */,borderRadius:20,fontSize:12,whiteSpace:"nowrap",transition:"all .18s",fontFamily:"inherit",display:"flex",alignItems:"center",gap:4}} onClick={()=>setActiveTab(t.id)}>
+              {t.label}{t.count>0&&<span className="mi-num" style={{background:"#f97676",color:"#fff",borderRadius:10,padding:"0 5px",fontSize:10,fontWeight:700,lineHeight:"16px"}}>{t.count}</span>}
             </button>
           ))}
           {activeTab!=="deleted"&&allTags.length>0&&allTags.slice(0,4).map(t=>(
-            <button key={t} style={{background:filterTag===t?`${ACCENT}18`:"none",border:`1px solid ${filterTag===t?ACCENT+"40":"#1a2a5a20"}`,cursor:"pointer",color:filterTag===t?ACCENT:"#8AACDC",padding:"5px 10px",borderRadius:20,fontSize:12,whiteSpace:"nowrap",transition:"all .15s",fontFamily:"inherit"}} onClick={()=>setFilterTag(filterTag===t?null:t)}>#{t}</button>
+            <button className="mi-press" key={t} style={{background:filterTag===t?`${ACCENT}18`:"none",border:`1px solid ${filterTag===t?ACCENT+"40":"#1a2a5a20"}`,cursor:"pointer",color:filterTag===t?ACCENT:"#8AACDC",padding:"5px 10px",borderRadius:20,fontSize:12,whiteSpace:"nowrap",transition:"all .15s",fontFamily:"inherit"}} onClick={()=>setFilterTag(filterTag===t?null:t)}>#{t}</button>
           ))}
         </div>
       )}
@@ -6185,16 +6208,16 @@ function MyoNotes() {
           </div>
         </div>
         <div style={{display:"flex",alignItems:"center",gap:4}}>
-          <button style={{background:"#f9767618",border:"1px solid #f9767630",cursor:"pointer",padding:"6px 8px",borderRadius:10,transition:"all .18s",display:"flex",fontSize:18,lineHeight:1}} onClick={()=>navigate("audio")} title="Modo Audio">
+          <button className="mi-press" style={{background:"#f9767618",border:"1px solid #f9767630",cursor:"pointer",padding:"6px 8px",borderRadius:10,transition:"all .18s",display:"flex",fontSize:18,lineHeight:1}} onClick={()=>navigate("audio")} {...tip("Modo Audio")}>
             🎙️
           </button>
-          <button style={{background:"#f7c94818",border:"1px solid #f7c94830",cursor:"pointer",padding:"6px 8px",borderRadius:10,transition:"all .18s",display:"flex",fontSize:18,lineHeight:1}} onClick={()=>navigate("workflows")} title="Workflows / Automatizaciones">
+          <button className="mi-press" style={{background:"#f7c94818",border:"1px solid #f7c94830",cursor:"pointer",padding:"6px 8px",borderRadius:10,transition:"all .18s",display:"flex",fontSize:18,lineHeight:1}} onClick={()=>navigate("workflows")} {...tip("Workflows / Automatizaciones")}>
             ⚡
           </button>
-          <button style={{background:`${ACCENT}14`,border:`1px solid ${ACCENT}28`,cursor:"pointer",padding:"6px 8px",borderRadius:10,transition:"all .18s",display:"flex",fontSize:18,lineHeight:1}} onClick={()=>navigate("search")} title="Buscar notas">
+          <button className="mi-press" style={{background:`${ACCENT}14`,border:`1px solid ${ACCENT}28`,cursor:"pointer",padding:"6px 8px",borderRadius:10,transition:"all .18s",display:"flex",fontSize:18,lineHeight:1}} onClick={()=>navigate("search")} {...tip("Buscar notas")}>
             🔍
           </button>
-          <button style={{background:"#a78bfa18",border:"1px solid #a78bfa30",cursor:"pointer",padding:"6px 8px",borderRadius:10,transition:"all .18s",display:"flex",fontSize:18,lineHeight:1}} onClick={()=>navigate("settings")} title="Ajustes">
+          <button className="mi-press" style={{background:"#a78bfa18",border:"1px solid #a78bfa30",cursor:"pointer",padding:"6px 8px",borderRadius:10,transition:"all .18s",display:"flex",fontSize:18,lineHeight:1}} onClick={()=>navigate("settings")} {...tip("Ajustes")}>
             ⚙️
           </button>
         </div>
@@ -6223,11 +6246,11 @@ function MyoNotes() {
             </div>
           </div>
           <div style={{display:"flex",gap:6,flexShrink:0}}>
-            <button
+            <button className="mi-press"
               style={{background:"#f7c94825",border:"1px solid #f7c94850",color:"#f7c948",fontSize:11,padding:"5px 10px",borderRadius:8,cursor:"pointer",fontFamily:"inherit",fontWeight:600}}
               onClick={()=>{ setEditingNote(n); }}
             >Ver</button>
-            <button
+            <button className="mi-press"
               style={{background:"none",border:"1px solid #4A6494",color:TEXT.muted,fontSize:11,padding:"5px 8px",borderRadius:8,cursor:"pointer",fontFamily:"inherit"}}
               onClick={()=>setDismissedReminders(s=>new Set([...s,n.id]))}
             >✕</button>
@@ -6255,7 +6278,7 @@ function MyoNotes() {
               <span style={{flex:1,fontSize:11,color:TEXT.muted,lineHeight:1.5}}>
                 Activa notificaciones para recibir tus recordatorios.
               </span>
-              <button
+              <button className="mi-press"
                 style={{background:`${ACCENT}20`,border:`1px solid ${ACCENT}40`,color:ACCENT,fontSize:11,padding:"5px 10px",borderRadius:8,cursor:"pointer",fontFamily:"inherit",fontWeight:600,flexShrink:0}}
                 onClick={requestNotifPermission}
               >Activar 🔔</button>
